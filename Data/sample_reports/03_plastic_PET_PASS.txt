@@ -1,0 +1,19 @@
+SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT
+
+Quality Test Report - PET Bottle Scrap
+
+Laboratory: EcoTest Demo Laboratory (sample, NABL accredited - fictitious)
+Report date: 2026-12-02
+Report no.: ETL/PET/2026/0921
+Material: Post-consumer PET bottle scrap, clear
+Category: Plastic
+
+Parameter | Result | Limit | Status
+Moisture | 1.1 % | max 2.0 % | PASS
+Contamination (labels, caps, PVC) | 2.8 % | max 5.0 % | PASS
+Intrinsic viscosity | 0.74 dL/g | min 0.70 dL/g | PASS
+
+Grade: Clear PET, Grade A
+Conclusion: Suitable for washed flake / fibre-grade rPET.
+
+SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT

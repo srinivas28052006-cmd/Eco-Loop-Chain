@@ -1,0 +1,74 @@
+batch_id,factory_id,material,category,quantity_t,available_t,contamination_pct,moisture_pct,verification_status,quality_report_id,price_inr_per_t,status,is_synthetic
+B0001,F001,PET bottle scrap,Plastic,23.4,23.4,5.45,1.03,independently verified,QR0001,30300.0,available,True
+B0002,F001,PET bottle scrap,Plastic,23.1,23.1,1.98,0.78,self-reported,QR0002,30100.0,available,True
+B0003,F001,HDPE drum scrap,Plastic,5.4,5.4,1.05,1.1,independently verified,QR0003,30800.0,available,True
+B0004,F001,Corrugated cardboard (OCC),Paper and cardboard,8.4,8.4,3.9,0.86,independently verified,QR0004,13800.0,available,True
+B0005,F002,Aluminium turnings,Metal,28.2,28.2,0.96,0.73,self-reported,QR0005,100500.0,available,True
+B0006,F002,Aluminium turnings,Metal,14.1,14.1,0.95,0.68,self-reported,QR0006,109300.0,available,True
+B0007,F002,Steel offcuts,Metal,24.4,24.4,2.9,0.53,independently verified,QR0007,29200.0,available,True
+B0008,F002,Pallet wood waste,Wood,14.4,14.4,2.07,0.78,AI-estimated,,3200.0,available,True
+B0009,F003,Cotton cutting waste,Textile,27.9,27.9,0.92,3.55,independently verified,QR0009,20800.0,available,True
+B0010,F003,Polyester fabric waste,Textile,9.4,9.4,2.16,3.1,AI-estimated,,13200.0,available,True
+B0011,F003,Corrugated cardboard (OCC),Paper and cardboard,20.5,20.5,1.02,2.43,independently verified,QR0011,13000.0,available,True
+B0012,F003,Corrugated cardboard (OCC),Paper and cardboard,3.4,3.4,4.15,5.78,independently verified,QR0012,12600.0,available,True
+B0013,F004,Copper wire scrap,Metal,3.9,3.9,0.85,0.85,self-reported,QR0013,557100.0,available,True
+B0014,F004,Copper wire scrap,Metal,20.4,20.4,0.71,0.31,self-reported,QR0014,586500.0,available,True
+B0015,F004,Mixed LDPE film,Plastic,20.8,20.8,0.99,1.38,independently verified,QR0015,13800.0,available,True
+B0016,F004,Pallet wood waste,Wood,9.4,9.4,3.19,11.88,independently verified,QR0016,3000.0,available,True
+B0017,F004,Pallet wood waste,Wood,10.5,10.5,2.94,7.19,self-reported,QR0017,2600.0,available,True
+B0018,F005,Sawdust,Wood,9.4,9.4,2.72,2.18,independently verified,QR0018,2600.0,available,True
+B0019,F005,Pallet wood waste,Wood,16.2,16.2,3.29,0.78,self-reported,QR0019,2600.0,available,True
+B0020,F005,Mixed LDPE film,Plastic,19.8,19.8,2.05,1.04,independently verified,QR0020,15200.0,available,True
+B0021,F006,Mixed LDPE film,Plastic,27.3,27.3,2.29,1.09,independently verified,QR0021,13200.0,available,True
+B0022,F006,Mixed LDPE film,Plastic,28.1,28.1,0.3,0.71,self-reported,QR0022,14600.0,available,True
+B0023,F006,Corrugated cardboard (OCC),Paper and cardboard,29.3,29.3,4.18,2.63,independently verified,QR0023,12500.0,available,True
+B0024,F006,PET bottle scrap,Plastic,23.9,23.9,1.87,1.35,independently verified,QR0024,29900.0,available,True
+B0025,F007,Mixed office paper,Paper and cardboard,8.2,8.2,2.18,3.37,self-reported,QR0025,13700.0,available,True
+B0026,F007,Corrugated cardboard (OCC),Paper and cardboard,13.2,13.2,0.5,8.37,independently verified,QR0026,15300.0,available,True
+B0027,F008,HDPE drum scrap,Plastic,11.3,11.3,7.02,0.54,self-reported,QR0027,26300.0,available,True
+B0028,F008,HDPE drum scrap,Plastic,14.2,14.2,0.98,1.13,independently verified,QR0028,25800.0,available,True
+B0029,F008,Steel offcuts,Metal,2.0,2.0,1.06,0.68,self-reported,QR0029,30700.0,available,True
+B0030,F009,PET bottle scrap,Plastic,27.8,27.8,1.86,0.31,AI-estimated,,27300.0,available,True
+B0031,F009,PET bottle scrap,Plastic,20.7,20.7,1.94,1.04,independently verified,QR0031,29000.0,available,True
+B0032,F009,HDPE drum scrap,Plastic,19.2,19.2,1.57,0.1,independently verified,QR0032,28800.0,available,True
+B0033,F009,Corrugated cardboard (OCC),Paper and cardboard,8.0,8.0,4.08,8.62,independently verified,QR0033,14200.0,available,True
+B0034,F009,Corrugated cardboard (OCC),Paper and cardboard,19.3,19.3,12.19,2.61,independently verified,QR0034,12100.0,available,True
+B0035,F010,Aluminium turnings,Metal,19.1,19.1,0.93,0.81,self-reported,QR0035,109200.0,available,True
+B0036,F010,Steel offcuts,Metal,20.4,20.4,4.35,0.72,independently verified,QR0036,33600.0,available,True
+B0037,F010,Pallet wood waste,Wood,16.5,16.5,6.1,11.47,independently verified,QR0037,3200.0,available,True
+B0038,F010,Pallet wood waste,Wood,19.2,19.2,1.92,11.23,independently verified,QR0038,2700.0,available,True
+B0039,F011,Cotton cutting waste,Textile,25.5,25.5,3.54,3.54,independently verified,QR0039,20300.0,available,True
+B0040,F011,Polyester fabric waste,Textile,11.4,11.4,0.55,1.17,independently verified,QR0040,11400.0,available,True
+B0041,F011,Corrugated cardboard (OCC),Paper and cardboard,17.2,17.2,1.09,4.6,AI-estimated,,13900.0,available,True
+B0042,F012,Copper wire scrap,Metal,2.5,2.5,1.12,0.48,AI-estimated,,591800.0,available,True
+B0043,F012,Copper wire scrap,Metal,12.9,12.9,1.54,0.53,self-reported,QR0043,579100.0,available,True
+B0044,F012,Mixed LDPE film,Plastic,15.6,15.6,1.87,1.46,self-reported,QR0044,15300.0,available,True
+B0045,F012,Pallet wood waste,Wood,2.8,2.8,2.12,0.46,self-reported,QR0045,2900.0,available,True
+B0046,F012,Pallet wood waste,Wood,3.4,3.4,0.92,4.48,self-reported,QR0046,3100.0,available,True
+B0047,F013,Sawdust,Wood,9.1,9.1,4.9,7.33,AI-estimated,,2300.0,available,True
+B0048,F013,Pallet wood waste,Wood,3.9,3.9,0.34,0.52,independently verified,QR0048,2600.0,available,True
+B0049,F013,Pallet wood waste,Wood,20.7,20.7,0.94,9.47,self-reported,QR0049,3000.0,available,True
+B0050,F013,Mixed LDPE film,Plastic,22.1,22.1,0.61,0.63,self-reported,QR0050,14300.0,available,True
+B0051,F013,Mixed LDPE film,Plastic,28.8,28.8,1.99,0.23,self-reported,QR0051,14300.0,available,True
+B0052,F014,Mixed LDPE film,Plastic,25.8,25.8,0.5,1.77,self-reported,QR0052,13400.0,available,True
+B0053,F014,Corrugated cardboard (OCC),Paper and cardboard,3.9,3.9,0.25,4.59,independently verified,QR0053,15000.0,available,True
+B0054,F014,PET bottle scrap,Plastic,21.8,21.8,2.03,1.74,independently verified,QR0054,26800.0,available,True
+B0055,F015,Mixed office paper,Paper and cardboard,18.6,18.6,1.26,10.1,independently verified,QR0055,15500.0,available,True
+B0056,F015,Mixed office paper,Paper and cardboard,19.1,19.1,0.32,9.21,independently verified,QR0056,14600.0,available,True
+B0057,F015,Corrugated cardboard (OCC),Paper and cardboard,26.6,26.6,1.39,0.21,AI-estimated,,12200.0,available,True
+B0058,F016,HDPE drum scrap,Plastic,13.4,13.4,0.8,0.91,self-reported,QR0058,25600.0,available,True
+B0059,F016,HDPE drum scrap,Plastic,10.2,10.2,0.81,1.23,independently verified,QR0059,33000.0,available,True
+B0060,F016,Steel offcuts,Metal,11.3,11.3,0.63,0.3,independently verified,QR0060,33100.0,available,True
+B0061,F016,Steel offcuts,Metal,28.6,28.6,0.51,0.69,independently verified,QR0061,33900.0,available,True
+B0062,C001,PET bottle scrap,Plastic,8.4,8.4,0.24,1.01,independently verified,QR0062,30400.0,available,True
+B0063,C001,Corrugated cardboard (OCC),Paper and cardboard,26.3,26.3,3.95,6.24,independently verified,QR0063,15300.0,available,True
+B0064,C001,Corrugated cardboard (OCC),Paper and cardboard,9.1,9.1,0.69,0.8,independently verified,QR0064,12400.0,available,True
+B0065,C001,Mixed office paper,Paper and cardboard,28.6,28.6,7.61,6.07,independently verified,QR0065,15700.0,available,True
+B0066,C001,Mixed office paper,Paper and cardboard,14.6,14.6,3.9,10.69,independently verified,QR0066,17400.0,available,True
+B0067,C002,PET bottle scrap,Plastic,28.5,28.5,0.73,1.22,independently verified,QR0067,23800.0,available,True
+B0068,C002,Corrugated cardboard (OCC),Paper and cardboard,21.3,21.3,0.34,3.18,independently verified,QR0068,12700.0,available,True
+B0069,C002,Mixed office paper,Paper and cardboard,24.1,24.1,3.04,10.09,independently verified,QR0069,14200.0,available,True
+B0070,C003,PET bottle scrap,Plastic,25.1,25.1,4.25,0.62,self-reported,QR0070,24700.0,available,True
+B0071,C003,Corrugated cardboard (OCC),Paper and cardboard,10.5,10.5,1.37,5.88,independently verified,QR0071,14500.0,available,True
+B0072,C003,Corrugated cardboard (OCC),Paper and cardboard,18.9,18.9,7.49,7.31,self-reported,QR0072,14300.0,available,True
+B0073,C003,Mixed office paper,Paper and cardboard,18.1,18.1,0.95,5.65,independently verified,QR0073,15300.0,available,True

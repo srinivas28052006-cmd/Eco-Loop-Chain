@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Plan {{ plan_id }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">{% endblock %}
+{% block content %}
+<a href="javascript:history.back()" class="small">← Back</a>
+<h1>Recovery plan <span id="pid">{{ plan_id }}</span></h1>
+<div class="grid g-side">
+  <section><div id="card"><div class="empty">Loading…</div></div>
+    <div class="card"><h2>QR material passports</h2><div id="passports" class="grid g3"></div></div></section>
+  <section><div class="card"><h2>Route</h2><div id="map" class="map"></div></div>
+    <div class="card" style="margin-top:18px"><h2>Audit trail</h2><div id="audit"></div></div></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/leaflet/leaflet.js"></script><script>
+const PID = "{{ plan_id }}"; let map, layer;
+async function load() {
+  const p = await api(`/api/plans/${PID}`);
+  $("#card").innerHTML = `<div class="small muted">${esc(p.manufacturer?.name)} · ${tons(p.demand?.quantity_t)} ${esc(p.demand?.material)} · request ${esc(p.demand_id)}</div>` + planCard(p);
+  $("#passports").innerHTML = p.passports.map((x) => `<a class="card" style="text-align:center;text-decoration:none;color:inherit" href="/passport/${x.passport_id}"><img src="/api/passports/${x.passport_id}/qr.png" style="width:120px"><div class="small"><b>${esc(x.passport_id)}</b><br>batch ${esc(x.batch_id)} ${chip(x.status)}</div></a>`).join("") || '<div class="muted small">Passports are issued once the buyer and all sellers approve.</div>';
+  if (!map) { map = baseMap("map"); layer = L.layerGroup().addTo(map); }
+  layer.clearLayers();  // redraw from scratch on every refresh instead of stacking duplicate routes
+  const pts = [];
+  p.allocations.forEach((a) => { const st = a.route?.stops || []; const l = drawRoute(map, st); if (l) { map.removeLayer(l); layer.addLayer(l); } if (st[0]) L.marker([st[0].lat, st[0].lon], {icon: ICON("#26292c", "🏭")}).bindPopup(esc(a.factory_name)).addTo(layer); pts.push(...st.map((s) => [s.lat, s.lon])); });
+  if (p.manufacturer) { L.marker([p.manufacturer.lat, p.manufacturer.lon], {icon: ICON("#1f5f3a", "⚙")}).bindPopup(esc(p.manufacturer.name)).addTo(layer); pts.push([p.manufacturer.lat, p.manufacturer.lon]); }
+  // The card above changes the page height after the map was created, so re-measure before zooming to the route.
+  if (pts.length) setTimeout(() => { map.invalidateSize(); map.fitBounds(pts, {padding: [24, 24]}); }, 50);
+  const logs = await api(`/api/audit?entity_id=${PID}`);
+  $("#audit").innerHTML = logs.length ? `<ul class="timeline">${logs.map((l) => `<li><b>${esc(ACT(l.action))}</b> · ${esc(WHO(l.actor))}<br><span class="muted">${esc(SUM(l.summary))} · ${when(l.ts)}</span></li>`).join("")}</ul>`
+    : '<div class="muted small">No approvals or changes yet. Each approval, reservation and delivery will be listed here.</div>';
+}
+load(); document.addEventListener("plan-updated", load);
+</script>{% endblock %}

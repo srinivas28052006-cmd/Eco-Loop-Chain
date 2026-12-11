@@ -1,0 +1,22 @@
+rule_id,from_material,to_material,process,facility_type,yield_pct,processing_cost_inr_per_t,category,evidence,is_synthetic
+TR001,PET bottle scrap,Sorted PET bales,sorting,sorting,88.0,1800,Plastic,simulated,True
+TR002,Sorted PET bales,Washed PET flakes,hot washing & flaking,washing,82.0,6500,Plastic,documented,True
+TR003,Washed PET flakes,rPET pellets (food-grade),SSP decontamination & pelletizing,pelletizing,93.0,14000,Plastic,documented,True
+TR004,Washed PET flakes,rPET pellets (fibre-grade),extrusion pelletizing,pelletizing,95.0,7000,Plastic,simulated,True
+TR005,PET bottle scrap,Recycled polyester fibre,flake-to-fibre spinning,spinning,70.0,16000,Plastic,documented,True
+TR006,HDPE drum scrap,HDPE regrind,shredding & washing,washing,90.0,4200,Plastic,simulated,True
+TR007,Mixed LDPE film,LDPE agglomerate,agglomeration,pelletizing,78.0,5200,Plastic,simulated,True
+TR008,Aluminium turnings,Aluminium briquettes,de-oiling & briquetting,briquetting,94.0,3500,Metal,documented,True
+TR009,Aluminium briquettes,Secondary aluminium ingot,remelting & alloying,smelting,90.0,18000,Metal,documented,True
+TR010,Steel offcuts,Shredded steel scrap,shearing & shredding,shredding,97.0,1500,Metal,documented,True
+TR011,Copper wire scrap,Copper granules,granulation & separation,granulation,92.0,9000,Metal,documented,True
+TR012,Cotton cutting waste,Opened cotton fibre,garnetting / opening,textile_recycling,85.0,5000,Textile,documented,True
+TR013,Opened cotton fibre,Recycled cotton yarn,open-end spinning,spinning,80.0,11000,Textile,documented,True
+TR014,Polyester fabric waste,Recycled polyester fibre,shredding & melt spinning,spinning,72.0,15000,Textile,simulated,True
+TR015,Corrugated cardboard (OCC),Baled OCC,sorting & baling,sorting,95.0,900,Paper and cardboard,documented,True
+TR016,Baled OCC,Recycled kraft pulp,repulping & screening,pulping,85.0,6000,Paper and cardboard,documented,True
+TR017,Mixed office paper,Deinked pulp,deinking,pulping,75.0,7500,Paper and cardboard,documented,True
+TR018,Pallet wood waste,Wood chips,de-nailing & chipping,shredding,90.0,1200,Wood,simulated,True
+TR019,Wood chips,Particle board feedstock,drying & screening,wood_processing,88.0,2200,Wood,documented,True
+TR020,Sawdust,Wood pellets,drying & pelletizing,wood_processing,85.0,3000,Wood,documented,True
+TR021,Sawdust,Particle board feedstock,screening,wood_processing,92.0,1500,Wood,simulated,True

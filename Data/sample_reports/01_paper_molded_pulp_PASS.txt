@@ -1,0 +1,20 @@
+SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT
+
+Quality Test Report - Recovered Paper (Molded Pulp Trays)
+
+Laboratory: EcoTest Demo Laboratory (sample, ISO 17025 accredited - fictitious)
+Report date: 2026-12-08
+Report no.: ETL/PAP/2026/1182
+Material: Molded pulp egg trays (mixed recovered paper, dyed)
+Category: Paper and cardboard
+
+Parameter | Result | Limit | Status
+Moisture | 8.4 % | max 12.0 % | PASS
+Contamination (foreign matter) | 2.1 % | max 5.0 % | PASS
+Plastic film / tape | 0.6 % | max 1.0 % | PASS
+Ash content | 11.2 % | - | INFO
+
+Grade: Mixed paper, Grade B
+Conclusion: Suitable for re-pulping (molded fibre / kraft liner).
+
+SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT

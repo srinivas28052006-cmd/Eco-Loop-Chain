@@ -1,0 +1,11 @@
+.env
+.git
+venv
+.venv
+__pycache__
+Data/ecoloop.db
+Data/uploads
+Data/dataset-resized.zip
+Data/*.pdf
+Data/*.xlsx
+notebooks

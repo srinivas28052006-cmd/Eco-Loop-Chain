@@ -1,0 +1,19 @@
+SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT
+
+Quality Test Report - Old Corrugated Containers (OCC)
+
+Laboratory: GreenLeaf Demo Analytics (sample - fictitious)
+Report date: 2026-12-05
+Report no.: GDA/OCC/2026/0447
+Material: Baled OCC from FMCG warehouse
+Category: Paper and cardboard
+
+Parameter | Result | Limit | Status
+Moisture | 14.8 % | max 12.0 % | FAIL
+Contamination (foreign matter) | 7.5 % | max 5.0 % | FAIL
+Wax-coated board | 1.2 % | max 1.0 % | FAIL
+
+Grade: OCC, below spec
+Conclusion: Not accepted for kraft pulp without re-sorting and drying.
+
+SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT

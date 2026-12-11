@@ -1,0 +1,53 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1279 >>
+stream
+BT
+/F1 11 Tf
+/F1 9 Tf 1 0 0 1 50 800 Tm (SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT) Tj
+/F1 11 Tf 1 0 0 1 50 782 Tm () Tj
+/F1 14 Tf 1 0 0 1 50 764 Tm (Quality Test Report - PET Bottle Scrap) Tj
+/F1 11 Tf 1 0 0 1 50 746 Tm () Tj
+/F1 11 Tf 1 0 0 1 50 728 Tm (Laboratory: EcoTest Demo Laboratory \(sample, NABL accredited - fictitious\)) Tj
+/F1 11 Tf 1 0 0 1 50 710 Tm (Report date: 2026-12-02) Tj
+/F1 11 Tf 1 0 0 1 50 692 Tm (Report no.: ETL/PET/2026/0921) Tj
+/F1 11 Tf 1 0 0 1 50 674 Tm (Material: Post-consumer PET bottle scrap, clear) Tj
+/F1 11 Tf 1 0 0 1 50 656 Tm (Category: Plastic) Tj
+/F1 11 Tf 1 0 0 1 50 638 Tm () Tj
+/F1 11 Tf 1 0 0 1 50 620 Tm (Parameter | Result | Limit | Status) Tj
+/F1 11 Tf 1 0 0 1 50 602 Tm (Moisture | 1.1 % | max 2.0 % | PASS) Tj
+/F1 11 Tf 1 0 0 1 50 584 Tm (Contamination \(labels, caps, PVC\) | 2.8 % | max 5.0 % | PASS) Tj
+/F1 11 Tf 1 0 0 1 50 566 Tm (Intrinsic viscosity | 0.74 dL/g | min 0.70 dL/g | PASS) Tj
+/F1 11 Tf 1 0 0 1 50 548 Tm () Tj
+/F1 11 Tf 1 0 0 1 50 530 Tm (Grade: Clear PET, Grade A) Tj
+/F1 11 Tf 1 0 0 1 50 512 Tm (Conclusion: Suitable for washed flake / fibre-grade rPET.) Tj
+/F1 11 Tf 1 0 0 1 50 494 Tm () Tj
+/F1 9 Tf 1 0 0 1 50 476 Tm (SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000338 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1669
+%%EOF

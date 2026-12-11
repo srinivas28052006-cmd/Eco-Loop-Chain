@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block title %}Admin & audit{% endblock %}
+{% block content %}
+<h1>Admin & audit</h1>
+<div class="grid g4" id="kpis"></div>
+<div class="grid g-side" style="margin-top:18px">
+  <section class="card"><div class="row"><h2 style="margin:0">AI & automation audit log</h2><select id="filter" class="auto" style="width:auto"><option value="">All actions</option><option value="ai">AI-involved only</option><option value="alert">Alerts & rejections</option></select></div>
+    <div class="table-wrap" style="margin-top:10px"><table id="audit"></table></div></section>
+  <section>
+    <div class="card"><h2>System health & fallbacks</h2><div id="health"></div></div>
+    <div class="card" style="margin-top:18px"><h2>Plans by status</h2><div id="planStatus"></div></div>
+    <div class="card" style="margin-top:18px"><h2>Disruption drill</h2><p class="small muted">Cancel a batch used by an active plan to watch automatic recovery.</p><div class="row"><select id="drillBatch"></select><button class="btn danger auto" id="drill">Cancel batch</button></div><div id="drillOut"></div></div>
+  </section>
+</div>
+<div class="card" style="margin-top:18px"><h2>Transactions</h2><div class="table-wrap"><table id="tx"></table></div></div>
+{% endblock %}
+{% block scripts %}<script>
+let LOGS = [];
+async function load() {
+  const [s, h, logs, tx] = await Promise.all([api("/api/stats"), api("/api/health"), api("/api/audit?limit=300"), api("/api/transactions")]);
+  LOGS = logs;
+  $("#kpis").innerHTML = [[tons(s.inventory.t), "Available inventory", `${s.inventory.n} batches`], [tons(s.transactions.t), "Material exchanged", `${s.transactions.n} transactions`],
+    [inr(s.transactions.v), "Exchange value", "recovered material traded"], [s.ai_actions, "AI-assisted actions", `${s.blocked_or_rejected} automated rejections`]]
+    .map(([v, l, sub]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="tiny muted">${sub}</div></div>`).join("");
+  const ok = (b) => b ? '<span class="chip ok">on</span>' : '<span class="chip warn">fallback</span>';
+  $("#health").innerHTML = `<table><tr><td>Database</td><td><span class="chip">${h.database}</span></td></tr><tr><td>Groq LLM (${esc(h.groq.model)})</td><td>${ok(h.groq.configured)}</td></tr>
+    <tr><td>Vision model (ONNX)</td><td>${ok(h.vision_model)}</td></tr><tr><td>Knowledge retrieval</td><td><span class="chip">${esc(h.knowledge_retrieval)}</span></td></tr><tr><td>Scanned report OCR</td><td>${h.ocr === "unavailable" ? ok(false) : `<span class="chip ok">${h.ocr === "tesseract" ? "Tesseract" : "Groq vision"}</span>`}</td></tr></table>
+    ${h.fallbacks_active.length ? `<div class="alert warn small">Active fallbacks: ${h.fallbacks_active.join(", ")}. Core features keep working.</div>` : '<div class="alert ok small">All AI services online.</div>'}
+    ${h.groq.last_error ? `<div class="tiny muted">Last LLM error: ${esc(h.groq.last_error)}</div>` : ""}`;
+  $("#planStatus").innerHTML = s.plans_by_status.map((p) => `${chip(p.status)} <b>${p.n}</b>`).join(" &nbsp; ") || '<span class="muted">No plans yet.</span>';
+  $("#tx").innerHTML = `<tr><th>ID</th><th>Date</th><th>Material</th><th>Qty</th><th>Value</th><th>CO₂e avoided</th><th>Buyer</th><th></th></tr>` + tx.map((t) => `<tr><td>${esc(t.transaction_id)}</td><td>${esc(t.date)}</td><td>${esc(t.material)}</td><td>${tons(t.quantity_t)}</td><td>${inr(t.value_inr)}</td><td>${t.co2_avoided_t} t</td><td>${esc(t.manufacturer_name)}</td><td>${t.is_synthetic ? '<span class="chip">synthetic</span>' : '<span class="chip ok">live</span>'}</td></tr>`).join("");
+  renderAudit();
+  const active = await api("/api/plans?status=proposed,buyer_approved,seller_approved,reserved");
+  const bs = new Set(); for (const p of active.slice(0, 10)) { (await api(`/api/plans/${p.plan_id}`)).allocations.forEach((a) => bs.add(a.batch_id)); }
+  $("#drillBatch").innerHTML = [...bs].map((b) => `<option>${b}</option>`).join("") || "<option value=''>No active plans</option>";
+}
+meta().then(() => setTimeout(renderAudit, 300));
+function renderAudit() {
+  const f = $("#filter").value;
+  const rows = LOGS.filter((l) => !f || (f === "ai" ? l.ai_involved : /cancel|fail|reject|blocked/.test(l.action)));
+  $("#audit").innerHTML = `<tr><th>Time</th><th>Action</th><th>Actor</th><th>Summary</th><th>Decided by</th></tr>` + rows.slice(0, 120).map((l) => `<tr><td class="tiny">${when(l.ts)}</td><td><b>${esc(ACT(l.action))}</b> ${l.ai_involved ? '<span class="chip ai">AI</span>' : ""}</td><td class="small">${esc(WHO(l.actor))}</td><td class="small">${esc(SUM(l.summary))}</td><td class="tiny muted">${esc(PROV(l.provenance))}</td></tr>`).join("") || '<tr><td colspan=5 class="empty">Nothing to show for this filter yet.</td></tr>';
+}
+$("#filter").onchange = renderAudit;
+$("#drill").onclick = async () => { const b = $("#drillBatch").value; if (!b) return; const btn = $("#drill"); busy(btn, true);
+  try { const r = await api(`/api/batches/${b}/cancel`, {method: "POST", body: {reason: "Disruption drill"}});
+    $("#drillOut").innerHTML = `<div class="alert warn small">${r.affected_plans.length} plan(s) disrupted, ${r.recovery.length} replacement plan(s) generated in <b>${r.recovery_ms} ms</b>. ${r.recovery.map((x) => x.new_plan_id ? `<a href="/plans/${x.new_plan_id}">${x.new_plan_id}</a> (${pct(x.fulfillment_pct)})` : "no replacement found").join(", ")}</div>`; load(); }
+  catch (e) { toast(e.message, "error"); } busy(btn, false); };
+load(); onLiveEvent(load);
+</script>{% endblock %}

@@ -1,0 +1,23 @@
+facility_id,name,facility_type,processes,capacity_t_per_day,city,lat,lon,is_synthetic
+P001,Ambattur Briquetting Hub,briquetting,de-oiling & briquetting,40,"Ambattur, Chennai",13.13487,80.17136,True
+P002,Whitefield Briquetting Hub,briquetting,de-oiling & briquetting,100,"Whitefield, Bengaluru",12.98911,77.7683,True
+P003,Tiruppur Granulation Hub,granulation,granulation & separation,60,Tiruppur,11.09456,77.32376,True
+P004,Tumakuru Granulation Hub,granulation,granulation & separation,100,Tumakuru,13.32066,77.11725,True
+P005,Ramanagara Pelletizing Hub,pelletizing,SSP decontamination & pelletizing|agglomeration|extrusion pelletizing,60,Ramanagara,12.69357,77.25938,True
+P006,Sriperumbudur Pelletizing Hub,pelletizing,SSP decontamination & pelletizing|agglomeration|extrusion pelletizing,100,Sriperumbudur,12.98232,79.93761,True
+P007,Bommasandra Pulping Hub,pulping,deinking|repulping & screening,40,"Bommasandra, Bengaluru",12.80832,77.72484,True
+P008,Coimbatore Pulping Hub,pulping,deinking|repulping & screening,20,Coimbatore,11.01737,76.93125,True
+P009,Hosur Shredding Hub,shredding,de-nailing & chipping|shearing & shredding,40,Hosur,12.76257,77.80447,True
+P010,Kolar Shredding Hub,shredding,de-nailing & chipping|shearing & shredding,20,Kolar,13.15352,78.12433,True
+P011,Mysuru Smelting Hub,smelting,remelting & alloying,100,Mysuru,12.28889,76.64515,True
+P012,Peenya Smelting Hub,smelting,remelting & alloying,20,"Peenya, Bengaluru",13.03025,77.54796,True
+P013,Ambattur Sorting Hub,sorting,sorting|sorting & baling,60,"Ambattur, Chennai",13.12512,80.13167,True
+P014,Whitefield Sorting Hub,sorting,sorting|sorting & baling,60,"Whitefield, Bengaluru",12.98592,77.74041,True
+P015,Tiruppur Spinning Hub,spinning,flake-to-fibre spinning|open-end spinning|shredding & melt spinning,60,Tiruppur,11.10459,77.33832,True
+P016,Tumakuru Spinning Hub,spinning,flake-to-fibre spinning|open-end spinning|shredding & melt spinning,20,Tumakuru,13.36621,77.13302,True
+P017,Ramanagara Textile Recycling Hub,textile_recycling,garnetting / opening,40,Ramanagara,12.73723,77.26891,True
+P018,Sriperumbudur Textile Recycling Hub,textile_recycling,garnetting / opening,20,Sriperumbudur,12.94667,79.95765,True
+P019,Bommasandra Washing Hub,washing,hot washing & flaking|shredding & washing,20,"Bommasandra, Bengaluru",12.82254,77.69432,True
+P020,Coimbatore Washing Hub,washing,hot washing & flaking|shredding & washing,60,Coimbatore,11.04255,76.97852,True
+P021,Hosur Wood Processing Hub,wood_processing,drying & pelletizing|drying & screening|screening,20,Hosur,12.72527,77.80975,True
+P022,Kolar Wood Processing Hub,wood_processing,drying & pelletizing|drying & screening|screening,20,Kolar,13.11114,78.12816,True

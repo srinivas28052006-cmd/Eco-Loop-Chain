@@ -1,0 +1,474 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block head %}<script>document.documentElement.dataset.noWorld = 1;</script>
+<style>
+main{max-width:none;padding:0}
+main>section{max-width:1180px;margin-left:auto;margin-right:auto;padding-left:22px;padding-right:22px}
+.mono{font-family:"JetBrains Mono","Cascadia Mono",Consolas,ui-monospace,monospace}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#5d6b64;font-weight:700}
+.kick b{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:6px;background:#e3f4ea;color:#1f7a4a;font-size:.68rem;letter-spacing:0}
+.sec{margin-top:130px}
+.sec-h{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.035em;line-height:1.02;margin:.25em 0 .35em;color:#1e2522}
+.sec-h em,.ccard h2 em,.fin h2 em{font-style:normal;background:linear-gradient(90deg,#1f9d55,#22a565 60%,#7fd6a5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-p{color:#5d6b64;max-width:620px;font-size:1.05rem;line-height:1.6}
+.center{text-align:center}.center .sec-p{margin:0 auto}
+/* ---------- 1. the fly-through ---------- */
+.fly{max-width:none!important;padding:0!important;height:820vh;position:relative}
+.fly-pin{position:sticky;top:0;height:100vh;overflow:hidden;background:#dde9f1}
+#w3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default}
+.no3d .fly-pin{background:linear-gradient(160deg,#dff3e7,#dde9f1 60%,#fff3dc)}
+.intro{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;--mx:0;--my:0}
+.intro .ibg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 52%,#ffffff 0%,#eefaf3 45%,#d9f1e4 75%,#c4e8d4 100%)}
+.intro .ibg:before{content:"";position:absolute;left:50%;top:52%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:rays 60s linear infinite;opacity:.7}
+.intro .ibg:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#1f7a4a22 1.2px,transparent 1.4px);background-size:26px 26px;-webkit-mask:radial-gradient(ellipse at 50% 55%,transparent 30%,#000 80%);mask:radial-gradient(ellipse at 50% 55%,transparent 30%,#000 80%)}
+@keyframes rays{to{transform:rotate(360deg)}}
+.intro .ring{position:absolute;left:50%;top:52%;width:min(70vw,105vh);aspect-ratio:2/1;translate:-50% -50%;border-radius:50%;background:radial-gradient(ellipse,#5fe0a0aa 0%,#22a56544 40%,transparent 70%);filter:blur(30px);animation:ringp 4s ease-in-out infinite}
+@keyframes ringp{50%{scale:1.12;opacity:.65}}
+.intro .shards{position:absolute;left:50%;top:52%;width:min(88vw,140vh);aspect-ratio:3/2;translate:calc(-50% + var(--mx)*-18px) calc(-50% + var(--my)*-12px);transition:translate .4s ease-out;animation:ifloat 5s ease-in-out infinite;
+  filter:drop-shadow(0 28px 30px rgba(20,80,50,.25))}
+.intro .shards i{position:absolute;overflow:hidden;will-change:transform;backface-visibility:hidden;contain:strict}
+.intro .shards i b{position:absolute;background:url(/static/img/ecoloop-loop.webp) 0 0/100% 100% no-repeat}
+.intro .shards i.e{outline:1px solid rgba(127,246,200,.95);background:rgba(47,210,122,.12)}
+.intro.brk .shards{filter:none;animation:none;transition:none}
+.blabel{position:absolute;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;padding:6px 11px 6px 9px;border-radius:10px;background:rgba(255,255,255,.92);box-shadow:0 8px 20px -10px rgba(20,50,35,.5);
+  font:700 .74rem/1.15 Inter,system-ui,sans-serif;color:#1e2522;opacity:0;transition:opacity .3s;display:flex;gap:7px;align-items:center}
+.blabel em{font-style:normal;font-size:1rem}.blabel small{display:block;font-weight:500;font-size:.66rem;color:#5e6b65}
+.blabel:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:rgba(255,255,255,.92)}
+.blabel.on{opacity:1}
+@media(max-width:760px){.blabel small{display:none}.blabel{font-size:.66rem;padding:4px 8px}}
+.intro .portal{position:absolute;left:50.5%;top:calc(52% + min(88vw,140vh)*.0933);width:0;height:0;translate:-50% -50%;border-radius:50%;
+  box-shadow:0 0 0 3px #bfffe0,0 0 30px 10px #2fd27a,inset 0 0 40px 10px #2fd27a99;opacity:0}
+@keyframes ifloat{50%{margin-top:-12px}}
+.intro .chipglow{position:absolute;left:50.5%;top:calc(52% + min(88vw,140vh)*.0933);width:min(13vw,20vh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(circle,#7ff6ff 0%,#2fd27a88 35%,transparent 70%);mix-blend-mode:screen;animation:chip 1.8s ease-in-out infinite}
+@keyframes chip{50%{opacity:.35;scale:1.25}}
+.intro .motes i{position:absolute;bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:.0;animation:mote var(--t) linear infinite;animation-delay:var(--d);filter:blur(.4px)}
+@keyframes mote{10%{opacity:.8}90%{opacity:.6}to{transform:translate(var(--dx),-105vh);opacity:0}}
+.intro .itxt{position:absolute;left:0;right:0;bottom:9vh;text-align:center;color:#1e2522}.intro .itxt span{display:block;font-size:.72rem;letter-spacing:.3em;color:#1f7a4a;margin-bottom:8px}
+.intro .itxt b{display:inline-flex;align-items:center;gap:10px;font-size:1rem;font-weight:700;color:#3d4a44}
+.intro .itxt b:before{content:"";width:18px;height:28px;border:2px solid #3d4a44;border-radius:10px;background:linear-gradient(#22a565,#22a565) 50% 5px/3px 7px no-repeat;animation:wheel 1.6s infinite}
+@keyframes wheel{60%{background-position:50% 14px;opacity:.6}}
+@media (prefers-reduced-motion:reduce){.intro *,.intro *:before,.intro *:after{animation:none!important}}
+.ccard{position:absolute;left:clamp(16px,4vw,60px);bottom:clamp(20px,7vh,70px);width:min(440px,calc(100vw - 32px));padding:22px 24px 22px;border-radius:22px;
+  background:rgba(255,255,255,.8);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 30px 60px -30px rgba(20,60,40,.45);opacity:0;transform:translateY(40px) scale(.97);filter:blur(6px);transition:opacity .55s,transform .7s cubic-bezier(.2,.8,.2,1),filter .55s;pointer-events:none}
+.ccard.on{opacity:1;transform:none;filter:none;pointer-events:auto}
+.ccard h2{font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1.04;letter-spacing:-.035em;margin:.35em 0 .3em;color:#1e2522}
+.ccard p{margin:0;color:#56645d;font-size:.92rem;line-height:1.55}
+.ccard .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.ccard .cta .btn{padding:10px 16px;font-size:.9rem}
+.live{position:absolute;right:clamp(16px,4vw,60px);top:84px;min-width:220px;padding:14px 18px;border-radius:18px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid #fff;box-shadow:0 24px 50px -28px rgba(20,60,40,.5)}
+.live .t{font-size:.62rem;letter-spacing:.16em;color:#7a8781;text-transform:uppercase}
+.live .n{font-size:2.1rem;font-weight:800;color:#1f7a4a;letter-spacing:-.02em;line-height:1.1}.live .n small{font-size:.8rem;color:#7a8781;font-weight:600;margin-left:4px}
+.live .s{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#56645d;display:flex;align-items:center;gap:7px}
+.live .s:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,#94a3b8);box-shadow:0 0 0 4px color-mix(in srgb,var(--dot,#94a3b8) 25%,transparent)}
+.fly-hint{position:absolute;right:clamp(16px,4vw,60px);bottom:clamp(24px,7vh,72px);font-size:.66rem;letter-spacing:.2em;color:#56645d;text-transform:uppercase;display:flex;align-items:center;gap:10px;transition:opacity .4s;
+  background:rgba(255,255,255,.7);padding:8px 12px;border-radius:12px}
+.fly-hint i{width:18px;height:28px;border:2px solid #7a8781;border-radius:10px;position:relative}.fly-hint i:after{content:"";position:absolute;left:50%;top:5px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:#1f9d55;animation:cue 1.5s infinite}
+@keyframes cue{to{transform:translateY(9px);opacity:0}}
+.fly-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.5)}.fly-bar i{display:block;height:100%;background:linear-gradient(90deg,#e8901a,#22a565);transform-origin:0 50%;transform:scaleX(0)}
+@media(max-width:760px){.live{top:74px;right:12px;min-width:0;padding:10px 14px}.live .n{font-size:1.6rem}.fly-hint{display:none}.ccard{bottom:16px;left:12px;width:calc(100vw - 24px);padding:18px}.ccard p{font-size:.86rem}}
+.tag3d{position:absolute;left:0;top:0;z-index:3;min-width:230px;max-width:280px;padding:12px 14px 10px;border-radius:14px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  box-shadow:0 18px 40px -18px rgba(20,50,35,.55);font-size:.8rem;color:#26302b;opacity:0;transition:opacity .35s;pointer-events:none;margin-top:-14px}
+.tag3d.on{opacity:1}.tag3d:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(255,255,255,.94)}
+.tag3d b{display:block;font-size:.84rem;margin-bottom:6px;color:#1e2522}.tag3d ul{list-style:none;margin:0;padding:0}
+.tag3d li{display:flex;gap:7px;align-items:center;padding:2px 0;color:#8a958f;transition:color .3s}.tag3d li:before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2px solid #cfdcd5;transition:.3s}
+.tag3d li.done{color:#26302b}.tag3d li.done:before{background:#22a565;border-color:#22a565;box-shadow:inset 0 0 0 2px #fff}
+.tag3d li.ok.done{color:#1f7a4a;font-weight:800}
+@media(max-width:760px){.tag3d{min-width:0;max-width:210px;font-size:.72rem}}
+/* ---------- 2. split-flap live board ---------- */
+.board{padding:22px;border-radius:22px}
+.board-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.livedot{display:inline-flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.18em;color:#1f7a4a;font-weight:800}.livedot:before{content:"";width:8px;height:8px;border-radius:50%;background:#22a565;animation:pl 1.6s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 6px #22a56522}}
+.seg{display:inline-flex;background:#eef4f0;border-radius:12px;padding:3px}.seg button{border:0;background:none;padding:6px 12px;border-radius:9px;font:700 .72rem/1 inherit;letter-spacing:.08em;color:#56645d;cursor:pointer}
+.seg button.on{background:#fff;color:#1f7a4a;box-shadow:0 4px 10px -6px #1f7a4a}
+.btable{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:.92rem}
+.btable th{font:700 .64rem/1 "JetBrains Mono",Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7a8781;text-align:left;padding:4px 14px}
+.btable td{background:#f6f9f7;padding:13px 14px;color:#1e2522;border-top:1px solid #e9f0ec;border-bottom:1px solid #e9f0ec}
+.btable td:first-child{border-left:1px solid #e9f0ec;border-radius:12px 0 0 12px;font:700 .82rem "JetBrains Mono",Consolas,monospace;color:#56645d}
+.btable td:last-child{border-right:1px solid #e9f0ec;border-radius:0 12px 12px 0}
+.btable td.num{font:700 .95rem "JetBrains Mono",Consolas,monospace;text-align:right}.btable th.num{text-align:right}
+.btable{perspective:900px}.btable tbody tr{animation:rowin .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0;transition:transform .25s,box-shadow .25s}
+.btable tbody tr:hover{transform:translateY(-3px) scale(1.01)}.btable tbody tr:hover td{background:#fff;border-color:#bfe5cf}
+.btable td{position:relative;overflow:hidden;transition:background .25s,border-color .25s}
+.btable tbody tr td:first-child:after{content:"";position:absolute;inset:0 -300% 0 0;width:900%;pointer-events:none;background:linear-gradient(100deg,transparent 45%,rgba(34,165,101,.12) 50%,transparent 55%);animation:sweep 4.5s linear infinite;animation-delay:var(--d,0s)}
+@keyframes sweep{from{transform:translateX(-60%)}to{transform:translateX(30%)}}
+.btable tr.fresh td{animation:fresh 2.2s ease-out}@keyframes fresh{0%{background:#c9f0d9}100%{background:#f6f9f7}}
+.co2bar{display:block;height:4px;border-radius:4px;background:#e3efe8;margin-top:5px;overflow:hidden}.co2bar i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#7fd6a5,#1f9d55);transform-origin:0 50%;animation:barin 1.2s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes barin{from{transform:scaleX(0)}}
+.pill:before{animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.25}}
+.board-top .tick{font:700 .7rem "JetBrains Mono",Consolas,monospace;color:#7a8781;letter-spacing:.1em}.btable .mat{font-weight:700}.btable .to{color:#56645d}
+@keyframes rowin{from{opacity:0;transform:rotateX(-75deg) translateY(16px)}}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:.74rem;font-weight:800;letter-spacing:.04em;background:#e3f6ea;color:#1f7a4a}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.pill.warn{background:#fff3df;color:#a5610a}.pill.bad{background:#fdecea;color:#c2352b}
+@media(max-width:760px){.btable th:nth-child(3),.btable td:nth-child(3),.btable th:nth-child(5),.btable td:nth-child(5){display:none}.btable{font-size:.82rem}.btable td{padding:10px 8px}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.stat{padding:20px 22px;border-radius:18px}.stat .v{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;color:#1e2522}.stat .l{font-size:.82rem;color:#7a8781}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+/* ---------- 3. problem ---------- */
+.vs{display:grid;grid-template-columns:1fr 60px 1fr;align-items:stretch;margin-top:24px}
+.vs .card{padding:28px}.vs ul{list-style:none;padding:0;margin:10px 0 0}.vs li{padding:11px 0;border-bottom:1px dashed #dbe7e0;display:flex;gap:10px}
+.vs .bad li:before{content:"✕";color:#c2352b;font-weight:800}.vs .good li:before{content:"✓";color:#1f7a4a;font-weight:800}.vs .good{border:2px solid #bfe5cf}
+.vs .mid{display:grid;place-items:center;font-size:2rem;color:#22a565}
+@media(max-width:860px){.vs{grid-template-columns:1fr}.vs .mid{transform:rotate(90deg)}}
+/* ---------- 4. race ---------- */
+.race{padding:24px;border-radius:22px;margin-top:26px}
+.race-ctl{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.race-ctl label{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#7a8781;display:flex;flex-direction:column;gap:6px;min-width:200px}
+.race-ctl label b{color:#1e2522;letter-spacing:0;font-size:.85rem}
+.lane{display:grid;grid-template-columns:170px 1fr 280px;gap:16px;align-items:center;padding:14px 16px;border-radius:16px;background:#f7faf8;border:1px solid #edf2ef;margin-bottom:10px;position:relative;transition:border-color .3s,box-shadow .3s,background .3s}
+.lane.best{border:2px solid #22a565;background:#fff;box-shadow:0 18px 36px -24px #1f7a4a}
+.lane .nm{font-weight:800;color:#1e2522}.lane .nm small{display:block;font-weight:600;color:#7a8781;font-size:.74rem}
+.lane .badge{position:absolute;left:14px;top:-10px;background:#22a565;color:#fff;font-size:.62rem;font-weight:800;letter-spacing:.12em;padding:3px 8px;border-radius:8px;opacity:0;transition:opacity .3s}.lane.best .badge{opacity:1}
+.track{position:relative;height:34px}.track:before{content:"";position:absolute;left:0;right:30px;top:50%;border-top:2px dashed #cfdcd5}
+.track .fin{position:absolute;right:0;top:2px;bottom:2px;width:12px;background:repeating-linear-gradient(0deg,#1e2522 0 5px,#fff 5px 10px);border-radius:2px;opacity:.7}
+.track .rt{position:absolute;left:0;top:50%;height:3px;margin-top:-1.5px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--c));width:0}
+.track .veh{position:absolute;left:0;top:50%;transform:translate(0,-50%);font-size:1.7rem;line-height:1}
+.mets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mets div{background:#fff;border:1px solid #e6eee9;border-radius:10px;padding:6px 9px}
+.mets small{display:block;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#7a8781}.mets b{font-size:.86rem;color:#1e2522}
+@media(max-width:860px){.lane{grid-template-columns:1fr}.race-ctl label{min-width:0;flex:1}}
+/* ---------- 5. steps (sideways) ---------- */
+.hsteps{max-width:none!important;padding:0!important;position:relative;margin-top:100px}
+.hs-pin{position:sticky;top:64px;height:calc(100vh - 64px);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.hs-head{max-width:1180px;width:100%;margin:0 auto 22px;padding:0 22px}
+.hs-track{display:flex;gap:24px;width:max-content;padding:20px 22px 30px max(22px,calc((100vw - 1180px)/2 + 22px));will-change:transform}
+.hcard{flex:0 0 290px;height:330px;border-radius:24px;padding:24px;background:rgba(255,255,255,.85);border:1px solid #fff;backdrop-filter:blur(12px);box-shadow:0 30px 60px -30px #1f7a4a66;display:flex;flex-direction:column;gap:10px;will-change:transform;position:relative;overflow:hidden;transition:background .3s,border-color .3s}
+.hcard .n{font-size:3.6rem;font-weight:900;line-height:1;padding:4px 0;letter-spacing:-.04em;color:#bfe3cd}.hcard.hot .n{color:#22a565}
+.hcard .ic{position:absolute;right:20px;top:22px;font-size:2rem;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:#e6f5ec}
+.hcard h4{font-size:1.3rem;margin:6px 0 0;color:#1e2522}.hcard p{color:#5d6b64;font-size:.93rem;margin:0;line-height:1.5}
+.hcard.hot{background:linear-gradient(160deg,#fff,#e3f6ea);border-color:#9fd6b6}
+.hs-bar{max-width:1180px;margin:0 auto;padding:0 22px;width:100%}.hs-bar div{height:4px;border-radius:4px;background:#d3e6db;overflow:hidden}.hs-bar i{display:block;height:100%;background:linear-gradient(90deg,#e8901a,#22a565);transform-origin:0 50%;transform:scaleX(0)}
+@media(max-width:760px){.hcard{flex-basis:250px;height:300px}}
+/* ---------- 6. roles ---------- */
+.role-card{padding:26px;min-height:220px;display:flex;flex-direction:column;cursor:pointer;overflow:hidden}
+.role-card .icon{font-size:2.1rem;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#e6f5ec,#fff);border:1px solid #cfe9da;margin-bottom:14px;transform:translateZ(34px);box-shadow:0 16px 30px -18px #1f7a4a}
+.role-card h3{font-size:1.2rem;transform:translateZ(22px)}
+.role-card .go{margin-top:auto;color:#1f7a4a;font-weight:800;font-size:.92rem;transform:translateZ(18px)}
+.role-card .go span{display:inline-block;transition:transform .25s}.role-card:hover .go span{transform:translateX(6px)}
+/* ---------- 7. FAQ ---------- */
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:start}
+.faq details{background:rgba(255,255,255,.85);border:1px solid #e6eee9;border-radius:16px;margin-bottom:10px;box-shadow:0 10px 24px -20px #1f7a4a;overflow:hidden}
+.faq summary{list-style:none;cursor:pointer;padding:18px 20px;font-weight:700;color:#1e2522;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e6f5ec;color:#1f7a4a;font-weight:800;transition:transform .3s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 20px 18px;color:#56645d;line-height:1.6}
+@media(max-width:860px){.faq{grid-template-columns:1fr;gap:10px}}
+/* ---------- 8. finale ---------- */
+.fin{text-align:center;margin-top:150px;position:relative}
+.fin h2{font-size:clamp(2.2rem,5vw,4rem);letter-spacing:-.04em;line-height:1;margin:.2em 0 .3em;color:#1e2522}
+.fin .row{justify-content:center;max-width:560px;margin:0 auto}
+.dock{position:relative;height:210px;margin:40px auto 0;max-width:900px;overflow:hidden}
+.dock .road{position:absolute;left:0;right:0;bottom:18px;height:34px;background:#dfe6e2;border-radius:8px}
+.dock .road:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dashed #fff}
+.lorry{position:absolute;bottom:40px;left:50%;width:330px;margin-left:-120px;height:130px;transition:transform 1.6s cubic-bezier(.6,0,.3,1)}
+.lorry.go{transform:translateX(130vw)}.lorry.back{transition:none;transform:translateX(-130vw)}
+.lorry .tr{position:absolute;left:0;bottom:22px;width:230px;height:96px;background:#fff;border:2px solid #dfe6e2;border-radius:10px;box-shadow:0 20px 30px -20px #1f7a4a88;display:flex;align-items:flex-end;gap:4px;padding:8px;overflow:hidden}
+.lorry .tr:before{content:"♻ ECOLOOP";position:absolute;left:12px;top:10px;font-weight:900;color:#1f9d55;letter-spacing:.1em;font-size:.8rem}
+.lorry .cab{position:absolute;left:236px;bottom:22px;width:84px;height:78px;background:linear-gradient(180deg,#22a565,#1f7a4a);border-radius:10px 26px 8px 8px}
+.lorry .cab:before{content:"";position:absolute;right:10px;top:12px;width:30px;height:24px;border-radius:4px 14px 4px 4px;background:#cfe9f7}
+.lorry .w{position:absolute;bottom:0;width:38px;height:38px;border-radius:50%;background:#2b3236;border:7px solid #4b555a}
+.bale-in{width:34px;height:30px;border-radius:5px;background:#e8901a;box-shadow:inset 0 -4px 0 #0002;flex:none}
+.bale-fly{position:fixed;width:34px;height:30px;border-radius:5px;background:#e8901a;z-index:50;pointer-events:none;box-shadow:inset 0 -4px 0 #0002}
+/* ECOLOOP morphs in behind the moving truck */
+.dock{height:270px;overflow:visible;overflow-x:clip}.lorry{z-index:2}
+.wordmark{position:absolute;left:0;right:0;bottom:62px;z-index:1;text-align:center;font-weight:900;font-size:clamp(3rem,10vw,8rem);letter-spacing:-.03em;line-height:1.2;white-space:nowrap;pointer-events:none;perspective:700px}
+.wordmark span{padding:.06em .01em 0;display:inline-block;background:linear-gradient(180deg,#22a565,#1f7a4a 55%,#bfe3cd);-webkit-background-clip:text;background-clip:text;color:transparent;
+  opacity:0;filter:blur(14px);transform:scale(1.7,.15) translateY(40%) rotateX(-70deg);transform-origin:50% 100%;transition:opacity .35s,filter .6s,transform .8s cubic-bezier(.2,1.5,.4,1)}
+.wordmark span.in{opacity:1;filter:none;transform:none}
+.dust{position:absolute;bottom:44px;width:14px;height:14px;border-radius:50%;background:#dfe6e2;pointer-events:none;animation:dust .9s ease-out forwards}
+@keyframes dust{to{transform:translate(-40px,-18px) scale(2.4);opacity:0}}
+/* 13 steps: conveyor line, centre card lifts with shine + bouncing icon, cards flip in */
+.hs-track{position:relative}
+.hs-track:before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:repeating-linear-gradient(90deg,#bfe3cd 0 14px,transparent 14px 26px);animation:conv 1s linear infinite;z-index:0}
+@keyframes conv{to{background-position:26px 0}}
+.hcard{z-index:1;transition:background .3s,border-color .3s,box-shadow .4s}
+.hcard.hot{box-shadow:0 40px 70px -28px #1f7a4a99,0 0 0 2px #22a565}
+.hcard:after{content:"";position:absolute;top:0;bottom:0;left:-80%;width:50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);opacity:0;pointer-events:none}
+.hcard.hot:after{animation:shine 1.1s .1s ease-out;opacity:1}@keyframes shine{from{left:-80%}to{left:140%}}
+.hcard.hot .ic{animation:pop .7s cubic-bezier(.2,1.6,.4,1);background:#22a565;color:#fff;box-shadow:0 10px 20px -8px #1f7a4a}
+@keyframes pop{0%{transform:scale(.6) rotate(-25deg)}60%{transform:scale(1.18) rotate(8deg)}100%{transform:none}}
+.hcard .bar2{height:4px;border-radius:4px;background:#e3efe8;margin-top:auto;overflow:hidden}.hcard .bar2 i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8901a,#22a565);transition:width .8s}
+.hcard.hot .bar2 i{width:100%}
+.hcard.seen{animation:flipin .8s cubic-bezier(.2,.8,.2,1) both}@keyframes flipin{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+@media (prefers-reduced-motion:reduce){.hs-pin{position:static;height:auto}.hs-track{flex-wrap:wrap;width:auto;transform:none!important}.hcard{transform:none!important}.hsteps{height:auto!important}}
+</style>{% endblock %}
+{% block content %}
+<!-- 1) scroll-driven flight through the EcoLoop world -->
+<section class="fly" id="fly" aria-label="3D flight over a miniature industrial island: a waste factory, an AI check gate, a sorting yard, a recycling plant and a manufacturer connected by a ring road where trucks carry material">
+  <div class="fly-pin no-fx">
+    <canvas id="w3d"></canvas>
+    <div class="intro" id="intro"><div class="ibg"></div><div class="motes"></div><div class="ring"></div>
+      <div class="shards" id="shards"></div><div class="portal"></div><div class="chipglow"></div>
+      <div class="itxt"><span class="mono">WASTE → AI → RESOURCE</span><b>Scroll to enter the loop</b></div></div>
+    <div class="live"><div class="t mono">Load EL-0057 · km travelled</div><div class="n mono"><span id="liveKm">000</span><small>km</small></div><div class="s mono" id="liveStage">Overview</div></div>
+
+    <div class="ccard"><span class="kick mono"><b>00</b>EcoLoopChain network</span><h2>One loop. Every <em>tonne.</em></h2>
+      <p>Waste from one factory becomes raw material for another — found by AI, priced by an optimiser, approved by people and tracked on one live map.</p>
+      <div class="cta"><a class="btn magnet" href="#roles">Choose your workspace →</a><a class="btn secondary magnet" href="/twin">▶ Digital twin</a></div></div>
+    <div class="ccard"><span class="kick mono"><b>01</b>Waste intake</span><h2>From scrap pile to <em>listing.</em></h2>
+      <p>A factory photographs drums, cardboard or metal offcuts and uploads its lab report. Minutes later it's a batch other factories can buy.</p></div>
+    <div class="ccard"><span class="kick mono"><b>02</b>AI check</span><h2>AI reads it. <em>People confirm.</em></h2>
+      <p>Vision names the material, Groq reads contamination and moisture — even from a phone photo of the report — and ReMA/ISRI-based standards decide if it passes.</p></div>
+    <div class="ccard"><span class="kick mono"><b>03</b>Match &amp; route</span><h2>The cheapest mix, <em>found.</em></h2>
+      <p>NetworkX finds every buyer and multi-stage recovery route. OR-Tools combines suppliers and trucks into the lowest delivered cost.</p></div>
+    <div class="ccard"><span class="kick mono"><b>04</b>Processing</span><h2>Scrap becomes <em>spec.</em></h2>
+      <p>Cardboard is baled, plastic shredded, metal sorted. Trailers turn from grey to amber to green as waste becomes resource — each load with a QR material passport.</p></div>
+    <div class="ccard"><span class="kick mono"><b>05</b>Delivery</span><h2>Accepted at the <em>dock.</em></h2>
+      <p>The buyer scans the QR code. Only an accepted load counts as recovered — and if a supplier cancels on the way, a new plan is already waiting.</p></div>
+    <div class="ccard"><span class="kick mono"><b>06</b>Control tower</span><h2>Every tonne, <em>one screen.</em></h2>
+      <p>Approvals, audit log, live map and a digital twin that plays a whole month in seconds.</p>
+      <div class="cta"><a class="btn magnet" href="#board">See the live board ↓</a></div></div>
+
+    <div id="tags"></div>
+    <div id="blabels"><div class="blabel" data-ch="1" data-at="-24,9,-46"><em>🏭</em><span>Waste generator<small>Lists scrap & by-products</small></span></div><div class="blabel" data-ch="2" data-at="10,9.5,-34"><em>🧪</em><span>AI quality gate<small>Checks contamination & spec</small></span></div><div class="blabel" data-ch="3" data-at="60,9,-6"><em>📦</em><span>Logistics yard<small>Routes & consolidates loads</small></span></div><div class="blabel" data-ch="4" data-at="22,12,49"><em>♻️</em><span>Processing plant<small>Sorts, bales, makes pellets</small></span></div><div class="blabel" data-ch="5" data-at="-24,12,50"><em>🏗️</em><span>Manufacturer<small>Buys recovered raw material</small></span></div><div class="blabel" data-ch="6" data-at="0,31,0"><em>📊</em><span>Control tower<small>Approvals, audit & digital twin</small></span></div><div class="blabel" data-at="-28,4,6"><em>☀️</em><span>Solar farm<small>Clean power for the loop</small></span></div></div>
+    <div class="fly-hint mono" id="flyHint"><i></i>Scroll to follow the load</div>
+    <div class="fly-bar"><i id="flyBar"></i></div>
+  </div>
+</section>
+
+<!-- 2) live board (real data) -->
+<section class="sec" id="board" style="margin-top:90px">
+  <div class="card board">
+    <div class="board-top"><span class="livedot mono">LIVE · ECOLOOP NETWORK <span class="tick" id="tick"></span></span>
+      <div class="seg mono" id="boardSeg"><button class="on" data-f="all">ALL</button><button data-f="plastic">PLASTIC</button><button data-f="metal">METAL</button><button data-f="paper">PAPER</button><button data-f="wood">WOOD</button></div></div>
+    <table class="btable"><thead><tr><th>Load</th><th>Material</th><th>Delivered to</th><th class="num">Tonnes</th><th class="num">CO₂ saved</th><th>Status</th></tr></thead><tbody id="flaps"><tr><td colspan="6" class="muted">Loading the board…</td></tr></tbody></table>
+  </div>
+  <div class="stats">
+    <div class="card stat"><div class="v" id="k-tx">—</div><div class="l">Tonnes exchanged and accepted</div></div>
+    <div class="card stat"><div class="v" id="k-co2">—</div><div class="l">t CO₂e avoided (estimate)</div></div>
+    <div class="card stat"><div class="v" id="k-inv">—</div><div class="l">Tonnes available to recover now</div></div>
+    <div class="card stat"><div class="v" id="k-ai">—</div><div class="l">AI-assisted actions logged</div></div>
+  </div>
+</section>
+
+<!-- 3) the problem -->
+<section class="sec">
+  <span class="kick mono">The problem</span>
+  <h2 class="sec-h">One factory pays to dump it. <em>Another pays to buy it new.</em></h2>
+  <div class="vs">
+    <div class="card bad"><h3>😩 Today</h3><ul>
+      <li>Usable waste goes to landfill or is burned because nobody knows who needs it.</li>
+      <li>Buyers don't trust the quality, so they keep buying virgin material.</li>
+      <li>One supplier is never enough, and combining several by hand is slow.</li>
+      <li>When a supplier drops out, production stops and someone starts over.</li></ul></div>
+    <div class="mid">➜</div>
+    <div class="card good"><h3>🌱 With EcoLoopChain</h3><ul>
+      <li>AI identifies the waste and reads the lab report in seconds.</li>
+      <li>Every batch is checked against ReMA/ISRI-based quality standards.</li>
+      <li>OR-Tools combines suppliers into the cheapest plan that meets the need.</li>
+      <li>A cancelled supplier triggers a new plan automatically, ready to approve.</li></ul></div>
+  </div>
+</section>
+
+<!-- 4) race -->
+<section class="sec center">
+  <span class="kick mono">Pick your source</span>
+  <h2 class="sec-h">Which way wins <em>this load?</em></h2>
+  <p class="sec-p">Set the load size and what matters most. Four ways to get the same raw material race to the factory gate.</p>
+  <div class="card race" style="text-align:left">
+    <div class="race-ctl">
+      <label class="mono">Load size <b><span id="rT">12</span> t</b><input type="range" id="rSize" min="1" max="40" value="12"></label>
+      <div class="seg mono" id="rGoal"><button class="on" data-g="cost">CHEAPEST</button><button data-g="time">FASTEST</button><button data-g="co2">GREENEST</button></div>
+      <button class="btn sm" id="rGo" style="margin-left:auto">Race again</button>
+    </div>
+    <div id="lanes"></div>
+    <p class="muted small mono" style="margin:6px 0 0">Illustrative figures per tonne of usable material, door to door. Run the digital twin for simulated results.</p>
+  </div>
+</section>
+
+<!-- 5) how it works, sideways -->
+<section class="hsteps" id="hsteps">
+  <div class="hs-pin no-fx">
+    <div class="hs-head"><span class="kick mono">How it works</span><h2 class="sec-h" style="margin-bottom:0">13 steps from waste to <em>delivered raw material.</em></h2></div>
+    <div class="hs-track" id="hsTrack"></div>
+    <div class="hs-bar"><div><i id="hsBar"></i></div></div>
+  </div>
+</section>
+
+<!-- 6) roles -->
+<section class="sec" id="roles">
+  <span class="kick mono">Get started</span>
+  <h2 class="sec-h">Pick a <em>workspace.</em></h2>
+  <div class="grid g4" style="margin-top:18px">
+    <div class="card role-card" data-role="generator"><div class="icon">🏭</div><h3>Waste generator</h3><p class="muted small">Upload a photo and quality report, publish batches, approve sales.</p><div class="go">Enter <span>→</span></div></div>
+    <div class="card role-card" data-role="manufacturer"><div class="icon">⚙️</div><h3>Manufacturer</h3><p class="muted small">Describe what you need in plain English and approve optimised plans.</p><div class="go">Enter <span>→</span></div></div>
+    <div class="card role-card" data-role="collector"><div class="icon">🚚</div><h3>Collector / processor</h3><p class="muted small">See pickups on the map, dispatch loads, scan QR passports.</p><div class="go">Enter <span>→</span></div></div>
+    <div class="card role-card" data-role="admin"><div class="icon">🛡</div><h3>Admin</h3><p class="muted small">Monitor transactions, verification and every AI decision.</p><div class="go">Enter <span>→</span></div></div>
+  </div>
+</section>
+
+<!-- 7) FAQ -->
+<section class="sec faq">
+  <div><span class="kick mono">FAQ</span><h2 class="sec-h">Questions, <em>answered.</em></h2><p class="sec-p">What judges and factory managers usually ask first.</p></div>
+  <div>
+    <details><summary>How does the AI know what the waste is?</summary><p>An ONNX image model suggests the material from a photo with a confidence score. When it is unsure, it asks the person to choose — nothing is published until a human confirms the category.</p></details>
+    <details><summary>Can it read a scanned or photographed lab report?</summary><p>Yes. Text PDFs are read directly; scanned PDFs and phone photos go through OCR (Tesseract, or Groq's vision model as a fallback). Groq then extracts contamination, moisture and each test result, and the page explains in plain words what is contaminated.</p></details>
+    <details><summary>How is the cheapest plan chosen?</summary><p>OR-Tools solves a mixed-integer model over every eligible batch: material price, processing yield and road distance. It can split an order across several suppliers, and every plan shows why it won and why the others lost.</p></details>
+    <details><summary>What happens if a supplier cancels?</summary><p>The plan is marked superseded and a replacement is generated automatically from the remaining suppliers, ready for the buyer to approve.</p></details>
+    <details><summary>How is CO₂ calculated?</summary><p>Avoided emissions = virgin-material emission factor minus recycled-route factor (processing + transport per km), times accepted tonnes. Only loads the buyer accepts by QR scan count.</p></details>
+    <details><summary>Is the data real?</summary><p>The app runs on a live Supabase Postgres database with Indian industrial-cluster factories, manufacturers and facilities. Seeded demo records are flagged as synthetic in the database.</p></details>
+  </div>
+</section>
+
+<!-- 8) finale -->
+<section class="fin">
+  <span class="kick mono">Ready to roll</span>
+  <h2>Close the loop. <em>We'll take it from here.</em></h2>
+  <p class="sec-p" style="margin:0 auto 22px">Load three bales into the trailer — every tonne gets the same treatment.</p>
+  <div class="row"><button class="btn secondary auto" id="loadBale">Load a bale <span class="mono" id="baleN">0/3</span></button><a class="btn auto magnet" href="/twin">▶ Run the digital twin</a><a class="btn secondary auto magnet" href="/copilot">Ask the AI copilot</a></div>
+  <div class="dock"><div class="road"></div><div class="wordmark" id="wordmark" aria-label="EcoLoop"><span>E</span><span>C</span><span>O</span><span>L</span><span>O</span><span>O</span><span>P</span></div>
+    <div class="lorry" id="lorry"><div class="tr" id="trailer"></div><div class="cab"></div><span class="w" style="left:26px"></span><span class="w" style="left:76px"></span><span class="w" style="left:166px"></span><span class="w" style="left:262px"></span></div></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/world3d.js?v=17"></script>
+<script>
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+/* ---------- intro: logo is made of pixel tiles; scrolling bursts them outward and opens a portal at the AI chip ---------- */
+{ const small = innerWidth < 700, COLS = small ? 8 : 13, ROWS = small ? 6 : 9, box = $("#shards"), it = $("#intro"), CX = .505, CY = .64, T = [], rnd = (a, b) => a + Math.random() * (b - a);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const u = (c + .5) / COLS, v = (r + .5) / ROWS, dx = u - CX, dy = (v - CY) / 1.5, d = Math.hypot(dx, dy) || .01, el = document.createElement("i");
+    el.style.cssText = `left:${c / COLS * 100}%;top:${r / ROWS * 100}%;width:calc(${100 / COLS}% + 1px);height:calc(${100 / ROWS}% + 1px)`;
+    el.innerHTML = `<b style="left:${-c * 100}%;top:${-r * 100}%;width:${COLS * 100}%;height:${ROWS * 100}%"></b>`;
+    box.appendChild(el); T.push({el, ux: dx / d, uy: dy / d, d, rx: rnd(-540, 540), ry: rnd(-540, 540), rz: rnd(-180, 180), z: rnd(300, 1000), sp: rnd(.7, 1.3)}); }
+  const maxD = Math.max(...T.map((t) => t.d)); let boot = 1, last = -1;
+  const q = (sel) => it.querySelector(sel), [bg, txt, glow, ring, motes, portal] = [".ibg", ".itxt", ".chipglow", ".ring", ".motes", ".portal"].map(q);
+  function frame(e) { const k = Math.max(e, boot); if (Math.abs(k - last) < .002) return; last = k; it.style.visibility = e >= 1 ? "hidden" : ""; it.classList.toggle("brk", k > .001);
+    for (const t of T) { // tiles near the chip leave first, outer tiles follow like a shockwave
+      const a = Math.min(1, Math.max(0, (k - t.d / maxD * .35) / .55)) * t.sp, s = a * a, W = innerWidth * (.4 + t.d) * s;
+      t.el.style.transform = a <= 0 ? "" : `perspective(900px) translate3d(${t.ux * W}px,${t.uy * W - s * 60}px,${t.z * s}px) rotateX(${t.rx * s}deg) rotateY(${t.ry * s}deg) rotateZ(${t.rz * s}deg)`;
+      t.el.style.opacity = a <= 0 ? "" : 1 - Math.max(0, a - .55) / .45; const g = a > .02 && a < .5; if (t.g !== g) { t.g = g; t.el.classList.toggle("e", g); } }
+    const R = Math.max(0, (e - .08) / .92) ** 1.6 * Math.hypot(innerWidth, innerHeight) * 2.2;
+    bg.style.webkitMask = bg.style.mask = R > 0 ? `radial-gradient(circle at ${portal.offsetLeft}px ${portal.offsetTop}px, transparent ${R / 2}px, #000 ${R / 2 + 2}px)` : "";
+    portal.style.width = portal.style.height = R + "px"; portal.style.opacity = R > 0 ? Math.min(1, e * 6) * (1 - e) : 0;
+    glow.style.opacity = 1 - Math.min(1, e * 4); glow.style.scale = 1 + e * 3; txt.style.opacity = 1 - Math.min(1, e * 5); ring.style.opacity = motes.style.opacity = 1 - Math.min(1, e * 2.2); }
+  let scrollE = 0; window.introFrame = (e) => { scrollE = e; frame(e); };
+  const t0 = performance.now(); (function asm(now) { const x = Math.min(1, (now - t0) / (RM ? 1 : 1600)); boot = (1 - x) ** 3 * .9; if (x >= 1) boot = 0; last = -1; frame(scrollE); if (x < 1) requestAnimationFrame(asm); })(t0);
+  const m = q(".motes"), cols = ["#22a565", "#7fd6a5", "#3b82f6", "#b7c4bd", "#e8901a", "#9be15d"];
+  m.innerHTML = Array.from({length: innerWidth < 700 ? 14 : 30}, () => `<i style="left:${Math.random() * 100}%;--s:${4 + Math.random() * 8}px;--c:${cols[Math.floor(Math.random() * cols.length)]};--t:${9 + Math.random() * 10}s;--d:${-Math.random() * 18}s;--dx:${(Math.random() - .5) * 160}px"></i>`).join("");
+  addEventListener("pointermove", (ev) => { it.style.setProperty("--mx", (ev.clientX / innerWidth - .5).toFixed(3)); it.style.setProperty("--my", (ev.clientY / innerHeight - .5).toFixed(3)); }, {passive: true}); }
+/* ---------- live board from real transactions (rows slide in, values scramble then settle) ---------- */
+const SCR = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+function scramble(el) { const t = el.dataset.t; if (RM) { el.textContent = t; return; } let k = 0; const iv = setInterval(() => { k++;
+  el.textContent = [...t].map((ch, i) => (i < k / 1.5 || ch === " ") ? ch : SCR[Math.floor(Math.random() * SCR.length)]).join(""); if (k / 1.5 >= t.length) clearInterval(iv); }, 30); }
+const CAT = (m) => /hdpe|pet|pp|ldpe|plastic|drum|polymer|film/i.test(m) ? "plastic" : /steel|alumin|copper|metal|iron|brass/i.test(m) ? "metal" : /kraft|cardboard|paper|occ|pulp|board/i.test(m) ? "paper" : /wood|saw|timber|particle/i.test(m) ? "wood" : "other";
+let TX = [], boardSeen = false;
+function renderBoard(f = "all") {
+  const rows = TX.filter((t) => f === "all" || CAT(t.material) === f).slice(0, 6);
+  $("#flaps").innerHTML = rows.length ? rows.map((t, i) => { const st = (t.status || "").replace(/_/g, " "), cls = /deliver|accept/i.test(st) ? "" : /reject|cancel/i.test(st) ? "bad" : "warn";
+    return `<tr style="animation-delay:${i * 110}ms;--d:${i * .35}s"><td class="scr" data-t="${esc(t.transaction_id)}">${esc(t.transaction_id)}</td><td class="mat">${esc(t.material)}</td><td class="to">${esc(t.manufacturer_name || "—")}</td>
+      <td class="num"><span class="cnt" data-v="${+t.quantity_t}">0.0</span> t</td><td class="num"><span class="cnt" data-v="${+t.co2_avoided_t}">0.0</span> t<span class="co2bar"><i style="--w:${Math.min(100, t.co2_avoided_t / MAXC * 100)}%"></i></span></td><td><span class="pill ${cls}">${esc(st)}</span></td></tr>`; }).join("")
+    : `<tr><td colspan="6" class="muted">No loads in this category yet.</td></tr>`;
+  if (boardSeen) animRows();
+}
+let MAXC = 1;
+function animRows() { $$("#flaps .scr").forEach(scramble); $$("#flaps .cnt").forEach((el, i) => setTimeout(() => fxCount(el, +el.dataset.v, (v) => v.toFixed(1), 1100), i * 110)); }
+setInterval(async () => { // real refresh from the database; brand-new loads flash green at the top
+  if (!boardSeen || document.hidden) return;
+  try { const fresh = await api("/api/transactions"), old = new Set(TX.map((x) => x.transaction_id)); const added = (fresh || []).filter((x) => !old.has(x.transaction_id));
+    TX = fresh || TX; if (added.length) { renderBoard($("#boardSeg .on").dataset.f); $$("#flaps tr").forEach((tr, i) => { if (added.some((a) => tr.textContent.includes(a.transaction_id))) tr.classList.add("fresh"); }); }
+    $("#tick").textContent = "· synced " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"}); } catch (e) {}
+}, 10000);
+api("/api/transactions").then((t) => { TX = t || []; MAXC = Math.max(1, ...TX.slice(0, 50).map((x) => +x.co2_avoided_t || 0)); renderBoard(); fillTags(); }).catch(() => { $("#flaps").innerHTML = `<tr><td colspan="6" class="muted">Live board unavailable right now.</td></tr>`; fillTags(); });
+$$("#boardSeg button").forEach((b) => b.onclick = () => { $$("#boardSeg button").forEach((x) => x.classList.toggle("on", x === b)); renderBoard(b.dataset.f); });
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { boardSeen = true; renderBoard($("#boardSeg .on").dataset.f); o.disconnect(); } }, {threshold: .25}).observe($("#board"));
+
+/* ---------- live tags in the 3D world: each chapter's action happens on screen, with real data ---------- */
+let STATS = null;
+function fillTags() {
+  const d = TX.find((t) => /deliver/i.test(t.status)) || {transaction_id: "T-DEMO", material: "Recycled kraft pulp", manufacturer_name: "Ambattur Corrugated Boxes", quantity_t: 3, co2_avoided_t: 3.3, plan_id: "PL-DEMO", batch_id: "B0057"};
+  const q = (+d.quantity_t).toFixed(1), raw = (d.quantity_t / .93).toFixed(1);
+  const T = [
+    [1, [-16, 5, -43], "📷 New batch being listed", ["Photo uploaded from the yard", "AI vision: Cardboard (OCC) · 92%", "Lab report read: contamination 2.1%", `Batch ${d.batch_id} published · ${raw} t`, "Forklift loading the truck now"]],
+    [2, [10, 5, -34], "🧪 Quality gate · AI check", [`Load ${d.batch_id} scanned at the gate`, "Contamination 2.1% — limit 5%", "Moisture 7.8% — limit 12%", "PASS · ReMA/ISRI-based spec"], 3],
+    [3, [56, 6, -6], "⚙️ Matching & route plan", ["NetworkX: 3 compatible suppliers", "OR-Tools: cheapest mix chosen", `Plan ${d.plan_id} · green route on the road`, "Buyer + sellers approved"], 3],
+    [4, [22, 13, 50], "♻️ Processing to spec", [`${raw} t sorted and baled`, `Yield 93% → ${q} t usable`, `Output: ${d.material}`, "QR material passport issued"], 3],
+    [5, [-24, 10, 44], `🚚 Delivered · ${d.manufacturer_name || "buyer"}`, ["Truck at dock 3", "QR passport scanned", `${q} t accepted`, `${(+d.co2_avoided_t).toFixed(1)} t CO₂ avoided`], 2],
+    [6, [0, 31, 0], "📊 Control tower · live", [STATS ? `${(+STATS.transactions.t).toFixed(1)} t exchanged so far` : "Tonnes exchanged updated", STATS ? `${STATS.ai_actions} AI actions in the audit log` : "Audit log updated", "Digital twin ready to replay"]]];
+  $("#tags").innerHTML = T.map(([ch, at, title, lines, okIdx]) => `<div class="tag3d" data-ch="${ch}" data-at="${at}"><b>${esc(title)}</b><ul>${lines.map((l, i) => `<li class="${i === okIdx ? "ok" : ""}">${esc(l)}</li>`).join("")}</ul></div>`).join("");
+}
+api("/api/stats").then((s) => { STATS = s; if (TX.length) fillTags();
+  const t = (v) => (+v).toLocaleString("en-IN", {maximumFractionDigits: 1});
+  const go = () => { fxCount($("#k-tx"), +s.transactions.t, t); fxCount($("#k-co2"), +s.transactions.co2, (v) => v.toFixed(1)); fxCount($("#k-inv"), +s.inventory.t, t); fxCount($("#k-ai"), +s.ai_actions); };
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { go(); o.disconnect(); } }, {threshold: .3}).observe($(".stats"));
+});
+
+/* ---------- race: four ways to source the same material (illustrative) ---------- */
+const WAYS = [ // per tonne: days (base + per-t), ₹, kg CO₂
+  {n: "Buy virgin material", d: "Usual purchase order", v: "🚛", c: "#94a3b8", t0: 2, tk: .05, cost: 42000, co2: 1850},
+  {n: "Phone & spreadsheet", d: "Manual scrap broker", v: "📞", c: "#e8901a", t0: 8, tk: .12, cost: 31500, co2: 620},
+  {n: "Single recycler", d: "One supplier, if it has stock", v: "🏭", c: "#3b7fd9", t0: 4, tk: .2, cost: 29800, co2: 540},
+  {n: "EcoLoopChain", d: "AI match + OR-Tools mix", v: "♻️", c: "#22a565", t0: 1.2, tk: .03, cost: 26300, co2: 410}];
+let goal = "cost";
+function race() {
+  const T = +$("#rSize").value; $("#rT").textContent = T;
+  const R = WAYS.map((w) => ({...w, time: w.t0 + w.tk * T, ...(w.n === "Single recycler" && T > 15 ? {note: "covers only 15 t"} : {})}));
+  const best = R.reduce((a, b) => (b[goal] < a[goal] ? b : a)), maxT = Math.max(...R.map((r) => r.time));
+  $("#lanes").innerHTML = R.map((r, i) => `<div class="lane ${r === best ? "best" : ""}" style="--c:${r.c}"><span class="badge mono">BEST PICK</span>
+    <div class="nm">${r.n}<small>${r.d}${r.note ? " · " + r.note : ""}</small></div>
+    <div class="track"><div class="rt" id="rt${i}"></div><div class="fin"></div><div class="veh" id="vh${i}">${r.v}</div></div>
+    <div class="mets mono"><div><small>Time</small><b>${r.time.toFixed(1)} d</b></div><div><small>Cost / t</small><b>₹${r.cost.toLocaleString("en-IN")}</b></div><div><small>CO₂ / t</small><b>${r.co2.toLocaleString("en-IN")} kg</b></div></div></div>`).join("");
+  R.forEach((r, i) => { const v = $("#vh" + i), rt = $("#rt" + i), dur = RM ? 0 : 600 + r.time / maxT * 2600, t0 = performance.now();
+    (function step(now) { const k = Math.min(1, (now - t0) / Math.max(1, dur)), e = 1 - Math.pow(1 - k, 3), wpx = v.parentNode.clientWidth - 46;
+      v.style.left = e * wpx + "px"; rt.style.width = e * wpx + 20 + "px"; if (k < 1) requestAnimationFrame(step); })(t0); });
+}
+$("#rSize").oninput = race; $("#rGo").onclick = race;
+$$("#rGoal button").forEach((b) => b.onclick = () => { $$("#rGoal button").forEach((x) => x.classList.toggle("on", x === b)); goal = b.dataset.g; race(); });
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { race(); o.disconnect(); } }, {threshold: .3}).observe($(".race"));
+
+/* ---------- 13 steps, sideways ---------- */
+const STEPS = [
+ ["📝","Register waste","A factory lists available industrial waste."],["👁","AI identifies","The ONNX vision model predicts the material with a confidence score; low confidence asks the user."],
+ ["📄","Read reports","PDFs, text files or phone photos of lab reports are read, and Groq extracts contamination, moisture and lab details."],
+ ["💬","State demand","A manufacturer types a need in plain English; Groq turns it into a structured request."],
+ ["🕸","Discover","The material graph finds direct matches, substitutes and multi-stage recovery pathways."],
+ ["🧪","Check quality","Each batch is checked against ReMA/ISRI-based standards; missing mandatory evidence blocks it."],
+ ["⚙","Optimise","OR-Tools picks the cheapest mix of suppliers, consolidating several if one is not enough."],
+ ["₹","Cost & yield","Material, processing and transport costs per tonne of usable output."],
+ ["💡","Explain","Every plan shows why it was chosen or rejected, with knowledge-base references."],
+ ["✅","Approve","Buyer and every seller approve. Nothing is reserved without people."],
+ ["🔐","Reserve & passport","Inventory is reserved atomically and each load gets a QR material passport."],
+ ["🚚","Deliver","The receiving team scans the QR code and accepts or rejects the load."],
+ ["🔁","Recover","If a supplier cancels, a replacement plan is generated automatically."]];
+$("#hsTrack").innerHTML = STEPS.map((s, i) => `<div class="hcard"><div class="ic">${s[0]}</div><div class="n">${String(i + 1).padStart(2, "0")}</div><h4>${esc(s[1])}</h4><p>${esc(s[2])}</p><div class="bar2"><i></i></div></div>`).join("");
+const hs = $("#hsteps"), track = $("#hsTrack"), hcards = $$(".hcard"), hbar = $("#hsBar");
+const absTop = (el) => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+function sizeH() { const travel = Math.max(0, track.scrollWidth - innerWidth + 40); hs.style.height = (innerHeight + travel) + "px"; hs.dataset.travel = travel; }
+addEventListener("resize", sizeH); addEventListener("load", sizeH); sizeH();
+(function frame() {
+  requestAnimationFrame(frame); if (RM) return;
+  const y = scrollY, top = absTop(hs) - 64, travel = +hs.dataset.travel || 0; if (y < top - innerHeight || y > top + travel + innerHeight) return;
+  const p = clamp((y - top) / Math.max(1, travel)); track.style.transform = `translate3d(${-p * travel}px,0,0)`; hbar.style.transform = `scaleX(${p})`;
+  const mid = innerWidth / 2; hcards.forEach((c) => { const r = c.getBoundingClientRect(), off = clamp((r.left + r.width / 2 - mid) / mid, -1.4, 1.4);
+    c.style.transform = `perspective(1200px) translateY(${Math.abs(off) * 30}px) rotateY(${off * -30}deg) rotateZ(${off * 3}deg) scale(${1 - Math.abs(off) * .12})`; c.classList.toggle("hot", Math.abs(off) < .22); if (Math.abs(off) < 1.1) c.classList.add("seen"); });
+})();
+
+/* ---------- roles ---------- */
+$$(".role-card").forEach((c) => c.onclick = async () => { await setSession(c.dataset.role); location.href = ROLE_HOME[c.dataset.role]; });
+
+/* ---------- finale: toss bales into the trailer ---------- */
+let bales = 0;
+$("#loadBale").onclick = (ev) => {
+  const lo = $("#lorry"); // after a delivery the truck waits off-screen; the next press brings it back empty
+  if (lo.classList.contains("back")) { lo.classList.remove("back"); $$("#wordmark span").forEach((l) => l.classList.remove("in")); return; }
+  if (bales >= 3) return; if (!bales) $$("#wordmark span").forEach((l) => l.classList.remove("in")); bales++; $("#baleN").textContent = bales + "/3";
+  const tr = $("#trailer"), to = tr.getBoundingClientRect(), from = ev.currentTarget.getBoundingClientRect();
+  const b = document.createElement("div"); b.className = "bale-fly"; document.body.appendChild(b);
+  const x0 = from.left + from.width / 2 - 17, y0 = from.top, x1 = to.left + 14 + (bales - 1) * 40, y1 = to.bottom - 40, t0 = performance.now(), D = RM ? 1 : 750;
+  (function arc(now) { const k = Math.min(1, (now - t0) / D), x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 140;
+    b.style.transform = `translate(${x}px,${y}px) rotate(${k * 540}deg)`; if (k < 1) return requestAnimationFrame(arc);
+    b.remove(); const i = document.createElement("div"); i.className = "bale-in"; tr.appendChild(i);
+    if (bales === 3) { toast("Loaded! The truck is on its way — QR passport issued.");
+      setTimeout(() => { $("#lorry").classList.add("go"); const dk = $(".dock"), letters = $$("#wordmark span"), t0 = performance.now();
+        for (let k = 0; k < 6; k++) setTimeout(() => { const d = document.createElement("i"); d.className = "dust"; d.style.left = (40 + k * 9) + "%"; dk.appendChild(d); setTimeout(() => d.remove(), 1000); }, k * 160);
+        (function trail(now) { const rear = $("#lorry").getBoundingClientRect().left, el = now - t0; let i = 0;
+          letters.forEach((l) => { const r = l.getBoundingClientRect(), cx = r.left + r.width / 2;
+            if (!l.classList.contains("in") && (cx < rear - 10 || el > 1500) && el > 120 + 90 * i++) l.classList.add("in"); });
+          if (el < 2200) requestAnimationFrame(trail); else letters.forEach((l) => l.classList.add("in")); })(t0); }, 400);
+      setTimeout(() => { const l = $("#lorry"); l.classList.remove("go"); l.classList.add("back"); tr.querySelectorAll(".bale-in").forEach((n) => n.remove()); bales = 0; $("#baleN").textContent = "0/3";
+      }, 2600); }
+  })(t0);
+};
+</script>{% endblock %}

@@ -1,0 +1,32 @@
+material,category,max_contamination_pct,max_moisture_pct,mandatory_evidence,reference,is_synthetic
+PET bottle scrap,Plastic,3.0,2.0,False,ReMA/ISRI 2026 Plastic specifications (PET/HDPE bale guidance),True
+Sorted PET bales,Plastic,3.0,2.0,False,ReMA/ISRI 2026 Plastic specifications (PET/HDPE bale guidance),True
+Washed PET flakes,Plastic,3.0,2.0,False,ReMA/ISRI 2026 Plastic specifications (PET/HDPE bale guidance),True
+rPET pellets (food-grade),Plastic,0.5,0.5,True,ReMA/ISRI 2026 Plastic specifications (PET/HDPE bale guidance),True
+rPET pellets (fibre-grade),Plastic,3.0,2.0,False,ReMA/ISRI 2026 Plastic specifications (PET/HDPE bale guidance),True
+HDPE drum scrap,Plastic,3.0,2.0,False,ReMA/ISRI 2026 Plastic specifications (PET/HDPE bale guidance),True
+HDPE regrind,Plastic,3.0,2.0,False,ReMA/ISRI 2026 Plastic specifications (PET/HDPE bale guidance),True
+Mixed LDPE film,Plastic,3.0,2.0,False,ReMA/ISRI 2026 Plastic specifications (PET/HDPE bale guidance),True
+LDPE agglomerate,Plastic,3.0,2.0,False,ReMA/ISRI 2026 Plastic specifications (PET/HDPE bale guidance),True
+Aluminium turnings,Metal,2.0,1.0,True,ReMA/ISRI 2026 Nonferrous & Ferrous specifications,True
+Aluminium briquettes,Metal,2.0,1.0,True,ReMA/ISRI 2026 Nonferrous & Ferrous specifications,True
+Secondary aluminium ingot,Metal,2.0,1.0,True,ReMA/ISRI 2026 Nonferrous & Ferrous specifications,True
+Steel offcuts,Metal,2.0,1.0,True,ReMA/ISRI 2026 Nonferrous & Ferrous specifications,True
+Shredded steel scrap,Metal,2.0,1.0,True,ReMA/ISRI 2026 Nonferrous & Ferrous specifications,True
+Copper wire scrap,Metal,2.0,1.0,True,ReMA/ISRI 2026 Nonferrous & Ferrous specifications,True
+Copper granules,Metal,1.0,0.5,True,ReMA/ISRI 2026 Nonferrous & Ferrous specifications,True
+Cotton cutting waste,Textile,5.0,8.0,False,SYMBA IS v3.0 textile reuse cases (synthetic threshold),True
+Opened cotton fibre,Textile,5.0,8.0,False,SYMBA IS v3.0 textile reuse cases (synthetic threshold),True
+Recycled cotton yarn,Textile,3.0,8.0,True,SYMBA IS v3.0 textile reuse cases (synthetic threshold),True
+Polyester fabric waste,Textile,5.0,8.0,False,SYMBA IS v3.0 textile reuse cases (synthetic threshold),True
+Recycled polyester fibre,Textile,5.0,8.0,False,SYMBA IS v3.0 textile reuse cases (synthetic threshold),True
+Corrugated cardboard (OCC),Paper and cardboard,5.0,12.0,False,ReMA/ISRI 2026 Paper Stock specifications (OCC grade),True
+Baled OCC,Paper and cardboard,5.0,12.0,False,ReMA/ISRI 2026 Paper Stock specifications (OCC grade),True
+Recycled kraft pulp,Paper and cardboard,5.0,12.0,False,ReMA/ISRI 2026 Paper Stock specifications (OCC grade),True
+Mixed office paper,Paper and cardboard,5.0,12.0,False,ReMA/ISRI 2026 Paper Stock specifications (OCC grade),True
+Deinked pulp,Paper and cardboard,5.0,12.0,False,ReMA/ISRI 2026 Paper Stock specifications (OCC grade),True
+Pallet wood waste,Wood,4.0,15.0,False,SYMBA IS v3.0 wood/biomass cases (synthetic threshold),True
+Wood chips,Wood,4.0,15.0,False,SYMBA IS v3.0 wood/biomass cases (synthetic threshold),True
+Particle board feedstock,Wood,4.0,15.0,False,SYMBA IS v3.0 wood/biomass cases (synthetic threshold),True
+Sawdust,Wood,4.0,15.0,False,SYMBA IS v3.0 wood/biomass cases (synthetic threshold),True
+Wood pellets,Wood,4.0,15.0,False,SYMBA IS v3.0 wood/biomass cases (synthetic threshold),True

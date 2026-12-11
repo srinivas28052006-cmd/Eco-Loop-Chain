@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Approvals & alerts{% endblock %}
+{% block content %}
+<h1>Approvals & alerts</h1>
+<p class="muted">Human-in-the-loop checkpoints. Plans are only reserved after the buyer and every seller approve. Replacement plans from disruption recovery also land here.</p>
+<div class="grid g-side">
+  <section class="card"><div class="tabs"><button class="active" data-t="pending">Waiting for approval</button><button data-t="replacement">⚡ Replacement plans</button><button data-t="reserved">Reserved / in transit</button></div><div id="list"><div class="empty">Loading…</div></div></section>
+  <section class="card"><h2>Live disruption & activity feed</h2><div id="feed"></div></section>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+let tab = "pending";
+$$(".tabs button").forEach((b) => b.onclick = () => { $$(".tabs button").forEach((x) => x.classList.remove("active")); b.classList.add("active"); tab = b.dataset.t; load(); });
+async function load() {
+  let q = "/api/plans?status=" + (tab === "reserved" ? "reserved,in_transit" : "proposed,buyer_approved,seller_approved");
+  // Sellers see plans that use their own batches. Collectors also move everyone's loads, so on the
+  // "Reserved / in transit" tab they see every load, not only the ones they sell.
+  if (ORG && (ROLE === "generator" || (ROLE === "collector" && tab !== "reserved"))) q += "&factory_id=" + ORG;
+  let ps = await api(q);
+  if (tab === "replacement") ps = ps.filter((p) => p.explanation?.recovery_reason);
+  if (tab === "pending") ps = ps.filter((p) => p.rank === 1 || p.explanation?.recovery_reason);
+  const full = await Promise.all(ps.slice(0, 15).map((p) => api(`/api/plans/${p.plan_id}`)));
+  const mine = ROLE === "manufacturer" && ORG ? full.filter((p) => p.demand?.manufacturer_id === ORG) : full;
+  $("#list").innerHTML = mine.map((p) => `<div class="small muted">${esc(p.manufacturer?.name)} needs ${tons(p.demand?.quantity_t)} ${esc(p.demand?.material)}</div>` + planCard(p, {best: p.rank === 1})).join("") || '<div class="empty">Nothing here right now.</div>';
+}
+async function feed() {
+  const logs = await api("/api/audit?limit=40");
+  $("#feed").innerHTML = `<ul class="timeline">${logs.map((l) => `<li><b>${esc(ACT(l.action))}</b> ${l.action.includes("cancel") || l.action.includes("fail") || l.action.includes("reject") ? '<span class="chip warn">alert</span>' : ""} ${l.ai_involved ? '<span class="chip ai">AI</span>' : ""}<br><span class="muted">${esc(SUM(l.summary))}</span><div class="tiny muted">${esc(WHO(l.actor))} · ${when(l.ts)}</div></li>`).join("")}</ul>`;
+}
+load(); feed();
+onLiveEvent(() => { load(); feed(); });
+document.addEventListener("plan-updated", () => { load(); feed(); });
+</script>{% endblock %}

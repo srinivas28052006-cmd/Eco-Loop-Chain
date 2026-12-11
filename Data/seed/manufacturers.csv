@@ -1,0 +1,14 @@
+manufacturer_id,name,sector,city,lat,lon,primary_need,is_synthetic
+M001,Hosur Beverage packaging Ltd,Beverage packaging,Hosur,12.7626,77.82994,rPET pellets (food-grade),True
+M002,Coimbatore Polyester yarn Ltd,Polyester yarn,Coimbatore,11.02907,76.92855,Recycled polyester fibre,True
+M003,Bommasandra Strapping & sheet Ltd,Strapping & sheet,"Bommasandra, Bengaluru",12.80027,77.68236,rPET pellets (fibre-grade),True
+M004,Sriperumbudur Pipe & moulding Ltd,Pipe & moulding,Sriperumbudur,12.94229,79.92587,HDPE regrind,True
+M005,Ramanagara Die casting Ltd,Die casting,Ramanagara,12.69106,77.26768,Secondary aluminium ingot,True
+M006,Tumakuru Steel mini-mill Ltd,Steel mini-mill,Tumakuru,13.34604,77.10919,Shredded steel scrap,True
+M007,Tiruppur Wire & cable Ltd,Wire & cable,Tiruppur,11.10071,77.32367,Copper granules,True
+M008,Whitefield Home textiles Ltd,Home textiles,"Whitefield, Bengaluru",12.95582,77.7762,Recycled cotton yarn,True
+M009,Ambattur Corrugated boxes Ltd,Corrugated boxes,"Ambattur, Chennai",13.12318,80.16135,Recycled kraft pulp,True
+M010,Peenya Tissue & writing paper Ltd,Tissue & writing paper,"Peenya, Bengaluru",13.00877,77.53345,Deinked pulp,True
+M011,Mysuru Panel boards Ltd,Panel boards,Mysuru,12.2756,76.63217,Particle board feedstock,True
+M012,Kolar Biomass boilers Ltd,Biomass boilers,Kolar,13.16537,78.1374,Wood pellets,True
+M013,Hosur Garbage bags Ltd,Garbage bags,Hosur,12.74432,77.83638,LDPE agglomerate,True

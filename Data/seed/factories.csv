@@ -1,0 +1,20 @@
+factory_id,name,sector,city,lat,lon,typical_wastes,is_synthetic
+F001,Peenya Bottling Works 1,Bottling,"Peenya, Bengaluru",13.03687,77.4912,PET bottle scrap|HDPE drum scrap|Corrugated cardboard (OCC),True
+F002,Bommasandra Auto components Works 2,Auto components,"Bommasandra, Bengaluru",12.8031,77.67839,Aluminium turnings|Steel offcuts|Pallet wood waste,True
+F003,Whitefield Garments Works 3,Garments,"Whitefield, Bengaluru",12.98399,77.7606,Cotton cutting waste|Polyester fabric waste|Corrugated cardboard (OCC),True
+F004,Hosur Electrical cables Works 4,Electrical cables,Hosur,12.76443,77.80052,Copper wire scrap|Mixed LDPE film|Pallet wood waste,True
+F005,Tumakuru Furniture Works 5,Furniture,Tumakuru,13.33322,77.08909,Sawdust|Pallet wood waste|Mixed LDPE film,True
+F006,Mysuru FMCG packaging Works 6,FMCG packaging,Mysuru,12.27892,76.63972,Mixed LDPE film|Corrugated cardboard (OCC)|PET bottle scrap,True
+F007,Sriperumbudur IT services campus Works 7,IT services campus,Sriperumbudur,12.93909,79.92383,Mixed office paper|Corrugated cardboard (OCC),True
+F008,Ambattur Chemical drums Works 8,Chemical drums,"Ambattur, Chennai",13.12329,80.1575,HDPE drum scrap|Steel offcuts,True
+F009,Coimbatore Bottling Works 9,Bottling,Coimbatore,11.00003,76.96116,PET bottle scrap|HDPE drum scrap|Corrugated cardboard (OCC),True
+F010,Tiruppur Auto components Works 10,Auto components,Tiruppur,11.12707,77.31149,Aluminium turnings|Steel offcuts|Pallet wood waste,True
+F011,Kolar Garments Works 11,Garments,Kolar,13.15435,78.14089,Cotton cutting waste|Polyester fabric waste|Corrugated cardboard (OCC),True
+F012,Ramanagara Electrical cables Works 12,Electrical cables,Ramanagara,12.70542,77.26033,Copper wire scrap|Mixed LDPE film|Pallet wood waste,True
+F013,Peenya Furniture Works 13,Furniture,"Peenya, Bengaluru",13.05593,77.5099,Sawdust|Pallet wood waste|Mixed LDPE film,True
+F014,Bommasandra FMCG packaging Works 14,FMCG packaging,"Bommasandra, Bengaluru",12.79216,77.6708,Mixed LDPE film|Corrugated cardboard (OCC)|PET bottle scrap,True
+F015,Whitefield IT services campus Works 15,IT services campus,"Whitefield, Bengaluru",12.99065,77.75622,Mixed office paper|Corrugated cardboard (OCC),True
+F016,Hosur Chemical drums Works 16,Chemical drums,Hosur,12.75933,77.83908,HDPE drum scrap|Steel offcuts,True
+C001,Bommasandra Kabadi Collectors Coop,Collection,"Bommasandra, Bengaluru",12.81877,77.72339,PET bottle scrap|Corrugated cardboard (OCC)|Mixed office paper,True
+C002,Mysuru Kabadi Collectors Coop,Collection,Mysuru,12.28851,76.64252,PET bottle scrap|Corrugated cardboard (OCC)|Mixed office paper,True
+C003,Tiruppur Kabadi Collectors Coop,Collection,Tiruppur,11.12826,77.34821,PET bottle scrap|Corrugated cardboard (OCC)|Mixed office paper,True

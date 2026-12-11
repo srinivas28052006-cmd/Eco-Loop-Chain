@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Material passport{% endblock %}
+{% block content %}
+<div class="passport"><div class="card" id="pp"><div class="empty">Loading…</div></div></div>
+{% endblock %}
+{% block scripts %}<script>
+const ID = "{{ passport_id }}";
+async function load() {
+  const p = await api(`/api/passports/${ID}`);
+  const b = p.batch, a = p.allocation, r = p.quality_report;
+  $("#pp").innerHTML = `<div class="row"><h2 style="margin:0">Material passport</h2><div class="auto">${chip(p.status)}</div></div>
+   <p class="small muted">${esc(p.passport_id)} · ${p.plan_id ? `plan <a href="/plans/${p.plan_id}">${esc(p.plan_id)}</a>` : `collector pickup ${esc(p.pickup?.pickup_id || "")} by ${esc(p.pickup?.collector_name || "")}`}</p>
+   <img class="qr" src="/api/passports/${ID}/qr.png" alt="QR code">
+   <table><tr><th>Batch</th><td>${esc(b.batch_id)} · ${esc(b.material)}</td></tr>
+   <tr><th>Origin</th><td>${esc(p.origin.name)}, ${esc(p.origin.city)}</td></tr>
+   <tr><th>Destination</th><td>${esc(p.destination.name)}, ${esc(p.destination.city)}</td></tr>
+   <tr><th>Quantity</th><td>${tons(a.input_t)} collected → ${tons(a.output_t)} ${esc(p.demand.material)} after processing</td></tr>
+   <tr><th>Quality evidence</th><td>${verChip(b.verification_status)}<br>${b.contamination_pct ?? "?"}% contamination, ${b.moisture_pct ?? "?"}% moisture${r ? `<br><span class="small muted">Report ${esc(r.report_id)} · ${esc(r.lab || "")} · ${esc(r.report_date || "")}</span>` : ""}</td></tr>
+   <tr><th>Pathway</th><td>${pathwayHtml(b.material, a.pathway)}</td></tr></table>
+   <h3 style="margin-top:14px">History</h3><ul class="timeline">${p.history.map((h) => `<li><b>${esc(h.event)}</b> · ${esc(h.by)}<br><span class="muted">${when(h.ts)} ${esc(h.note || "")}</span></li>`).join("")}</ul>
+   ${["reserved", "in_transit"].includes(p.status) ? `<h3>On-site handover</h3><input id="by" placeholder="Your name (receiving team / driver)"><textarea id="note" rows="2" placeholder="Notes (optional)" style="margin-top:6px"></textarea>
+     <div class="row" style="margin-top:10px">${p.status === "reserved" ? `<button class="btn dark" onclick="act('dispatch',this)">🚚 Dispatch</button>` : ""}<button class="btn" onclick="act('accept',this)">✓ Accept delivery</button>${p.plan_id ? `<button class="btn danger" onclick="act('reject',this)">✗ Reject (quality)</button>` : ""}</div>` : ""}`;
+}
+async function act(action, btn) {
+  busy(btn, true);
+  try { await api(`/api/passports/${ID}/${action}`, {method: "POST", body: {by: $("#by")?.value || null, note: $("#note")?.value || ""}});
+    toast(action === "reject" ? "Load rejected. A replacement plan is being generated." : "Recorded.", action === "reject" ? "warning" : "info"); load(); }
+  catch (e) { toast(e.message, "error"); busy(btn, false); }
+}
+load();
+</script>{% endblock %}

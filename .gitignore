@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+Data/ecoloop.db
+Data/uploads/
+Data/dataset-resized.zip
+.cache/
+venv/
+.venv/
+
+# local only
+_backup_ui_*/
+*_Demo_Guide.docx

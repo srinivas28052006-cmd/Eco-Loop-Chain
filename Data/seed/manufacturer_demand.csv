@@ -1,0 +1,14 @@
+demand_id,manufacturer_id,material,quantity_t,max_distance_km,max_price_inr_per_t,deadline_days,status,is_synthetic
+D001,M001,rPET pellets (food-grade),15,150,132200.0,14,open,True
+D002,M002,Recycled polyester fibre,10,250,94300.0,14,open,True
+D003,M003,rPET pellets (fibre-grade),10,400,101200.0,7,open,True
+D004,M004,HDPE regrind,8,250,66700.0,14,open,True
+D005,M005,Secondary aluminium ingot,15,250,212700.0,21,open,True
+D006,M006,Shredded steel scrap,15,400,41400.0,7,open,True
+D007,M007,Copper granules,15,150,828000.0,14,open,True
+D008,M008,Recycled cotton yarn,10,250,138000.0,7,open,True
+D009,M009,Recycled kraft pulp,15,400,39100.0,7,open,True
+D010,M010,Deinked pulp,20,250,48300.0,14,open,True
+D011,M011,Particle board feedstock,5,150,9200.0,21,open,True
+D012,M012,Wood pellets,10,400,10400.0,14,open,True
+D013,M013,LDPE agglomerate,15,150,55200.0,7,open,True

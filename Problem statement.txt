@@ -1,0 +1,470 @@
+# PROBLEM STATEMENT: EcoLoopChain — Intelligent Industrial Waste-to-Resource Recovery System
+
+## OVERVIEW
+
+Industries generate large quantities of reusable waste every day, while other industries spend money purchasing similar materials for manufacturing. Due to disconnected industrial networks, inconsistent material quality, fluctuating waste availability, transportation expenses and the lack of intelligent coordination, valuable materials are frequently discarded instead of being reused.
+
+EcoLoopChain is an AI-powered web application that automatically identifies industrial waste, discovers potential reuse opportunities, evaluates material compatibility, consolidates waste from multiple suppliers and optimizes recovery costs.
+
+The platform combines artificial intelligence with automated decision-making to transform one industry's waste into another industry's usable raw material.
+
+Unlike a conventional waste marketplace, EcoLoopChain determines what can be reused, who can reuse it, how it should be processed and whether the transaction is economically beneficial.
+
+## USERS
+
+- Waste Generators: Factories and industries producing reusable waste.
+- Manufacturers: Industries requiring affordable and compatible raw materials.
+- Waste Collectors: Individuals collecting and supplying recyclable materials.
+- Processing Facilities: Industries that sort, clean or transform waste into usable materials.
+- Administrators: Monitor transactions, verification records and AI automation activities.
+
+## DATA
+
+Use publicly available datasets and clearly labeled synthetic industrial records.
+
+Public datasets:
+
+- Cambridge Industrial Symbiosis Dataset — Documented industrial material reuse opportunities.
+- RealWaste Dataset — Waste image classification.
+- TrashNet Dataset — Additional waste classification images.
+- ReMA Specifications — Material quality references.
+- CPCB Data — Indian waste generation and recycling statistics.
+
+Internal datasets:
+
+- factories.csv
+- manufacturers.csv
+- waste_inventory.csv
+- manufacturer_demand.csv
+- material_compatibility.csv
+- quality_standards.csv
+- quality_reports.csv
+- market_prices.csv
+- processing_facilities.csv
+- material_transformation_rules.csv
+- transactions.csv
+
+Dataset references:
+
+- Cambridge: [https://www.repository.cam.ac.uk/items/9d6fc244-33f4-4db8-bb5f-024113e5a2f1](https://www.repository.cam.ac.uk/items/9d6fc244-33f4-4db8-bb5f-024113e5a2f1)
+- RealWaste: [https://archive.ics.uci.edu/dataset/908/realwaste](https://archive.ics.uci.edu/dataset/908/realwaste)
+- TrashNet: [https://github.com/garythung/trashnet](https://github.com/garythung/trashnet)
+- ReMA: [https://www.isrispecs.org/](https://www.isrispecs.org/)
+- CPCB: [https://cpcb.nic.in/inventory/](https://cpcb.nic.in/inventory/)
+
+Real-time inventory, demand and transaction data must originate from the application. Synthetic data must never be presented as actual industrial activity.
+
+## MUST DO
+
+1. Allow waste generators to upload waste photographs, available quantity, location, expected selling price and material quality reports.
+
+2. Use AI to identify the probable waste category and generate structured material information.
+
+3. Allow manufacturers to submit raw material requirements using natural language or structured forms.
+
+4. Use AI-powered document intelligence to extract material properties from uploaded quality reports.
+
+5. Automatically compare material properties against manufacturer-specific quality requirements.
+
+6. Use RAG-based material intelligence to discover documented industrial reuse opportunities and potential buyers.
+
+7. Automatically match waste generators with manufacturers based on material compatibility, quality, quantity, location and economic feasibility.
+
+8. When a single supplier cannot fulfill demand, automatically consolidate compatible materials from multiple suppliers.
+
+9. Discover alternative raw materials when the requested material is unavailable, subject to documented technical compatibility and manufacturer approval.
+
+10. Discover multi-stage recovery pathways when waste cannot be directly reused.
+
+Example:
+
+Waste Generator → Sorting Facility → Processing Facility → Manufacturer.
+
+11. Calculate usable material quantity after processing losses using documented or explicitly simulated recovery yields.
+
+12. Calculate the total transaction cost, including material price, transportation, processing, testing and applicable fees.
+
+13. Automatically reject financially unviable or technically incompatible recovery opportunities.
+
+14. Automatically recalculate recommendations when waste availability, manufacturer demand or material prices change.
+
+15. Implement autonomous disruption recovery. If a supplier cancels or available inventory becomes insufficient, automatically search for replacement suppliers and generate a revised recovery plan.
+
+16. Require human approval before finalizing transactions, material substitutions and shipment dispatch.
+
+17. Prevent duplicate material allocation using database transactions and inventory reservations.
+
+18. Generate QR-based digital material passports containing material origin, quantity, quality evidence, transaction details and handover history.
+
+19. Maintain transaction tracking from material registration to final manufacturer acceptance.
+
+20. Generate actual dashboard metrics using application records rather than fabricated values.
+
+21. Include an Industrial Digital Twin simulation that compares conventional waste matching with EcoLoopChain's intelligent recovery approach using identical simulated inputs.
+
+22. Maintain understandable AI decision logs showing why a material, manufacturer or recovery pathway was recommended or rejected.
+
+## ARTIFICIAL INTELLIGENCE
+
+### 1. AI Material Intelligence
+
+Identify probable waste categories from images using a suitable pretrained computer vision model.
+
+Extract structured information from natural language descriptions.
+
+Supported MVP categories:
+
+- Plastic
+- Metal
+- Textile
+- Paper and cardboard
+- Wood
+
+Unsupported or uncertain classifications must be sent for manual confirmation.
+
+### 2. AI Document Intelligence
+
+Extract material properties from uploaded quality reports using OCR and an LLM.
+
+Identify missing information, inconsistent measurements and unverified claims.
+
+AI must not independently certify chemical composition or material purity.
+
+### 3. RAG-Based Industrial Compatibility
+
+Retrieve relevant industrial reuse cases from a curated knowledge base.
+
+Recommend suitable industries, potential applications and compatible alternative materials.
+
+Recommendations must include supporting knowledge-base references.
+
+### 4. Intelligent Material Substitution
+
+Understand manufacturer requirements and discover alternative raw materials that may satisfy the intended manufacturing application.
+
+All substitutions must undergo technical validation and human approval.
+
+### 5. AI Recovery Planning
+
+Discover possible direct and multi-stage recovery pathways using documented material transformation rules.
+
+Combine AI-generated candidate suggestions with graph-based search and deterministic compatibility validation.
+
+### 6. AI Decision Explanation
+
+Explain why a supplier or recovery pathway was selected, rejected or ranked lower.
+
+Display relevant quality requirements, available quantities, cost calculations and evidence limitations.
+
+## AUTOMATION
+
+### 1. Automated Quality Validation
+
+Compare available material evidence with manufacturer requirements and flag missing verification.
+
+### 2. Automated Supplier Matching
+
+Trigger matching whenever new waste inventory or manufacturer demand is registered.
+
+### 3. Automated Waste Consolidation
+
+Combine compatible waste batches from multiple suppliers to fulfill manufacturer demand.
+
+### 4. Automated Economic Optimization
+
+Calculate costs, usable material yield and expected savings before recommending a transaction.
+
+### 5. Automated Logistics Planning
+
+Recommend economical pickup and delivery arrangements using available location and transportation data.
+
+### 6. Autonomous Disruption Recovery
+
+Detect supplier cancellations, quantity shortages and rejected material batches.
+
+Automatically search for alternative suppliers and generate revised recovery plans for approval.
+
+### 7. Automated Inventory Management
+
+Reserve quantities, prevent duplicate allocation and release expired or canceled reservations.
+
+### 8. Automated Material Tracking
+
+Generate material passports and update transaction lifecycle records.
+
+### 9. Automated Reporting
+
+Calculate material recovery, demand fulfillment, financial savings and transaction statistics from confirmed records.
+
+## MULTI-AGENT SYSTEM
+
+Implement a lightweight Python-based agent workflow.
+
+- Planner Agent: Coordinates the complete recovery process.
+- Material Agent: Identifies materials and extracts technical information.
+- Quality Agent: Validates material evidence against buyer requirements.
+- Compatibility Agent: Discovers reuse applications and alternative materials.
+- Optimization Agent: Calculates allocation, usable yield and transaction costs.
+- Recovery Agent: Handles supplier cancellations and alternative recovery pathways.
+
+Agents must exchange structured data and use authorized application functions.
+
+Do not use an LLM for calculations or database integrity operations that can be handled reliably by deterministic algorithms.
+
+## WEBSITE WORKFLOW
+
+1. Factory registers available industrial waste.
+2. AI identifies the probable material category.
+3. AI extracts information from quality reports.
+4. Manufacturer submits raw material requirements.
+5. AI discovers compatible materials and recovery opportunities.
+6. Automation checks quality requirements and inventory.
+7. Optimization engine selects suitable suppliers.
+8. Multiple suppliers are combined if necessary.
+9. System calculates processing yield and total recovery costs.
+10. System presents an explainable recovery recommendation.
+11. Buyer and seller approve the transaction.
+12. System reserves inventory and generates a material passport.
+13. Material is transported and accepted by the manufacturer.
+14. Recovery statistics and transaction records are updated.
+
+If the original recovery plan fails, automatically generate an alternative plan and request renewed approval.
+
+## INDUSTRIAL DIGITAL TWIN
+
+Build a simplified virtual industrial ecosystem containing waste generators, manufacturers, processing facilities and collectors.
+
+Allow users to simulate:
+
+- Changes in waste availability.
+- Sudden increases in manufacturer demand.
+- Supplier cancellations.
+- Material quality rejection.
+- Transportation cost increases.
+- Processing yield changes.
+
+Compare conventional nearest-compatible-supplier matching against EcoLoopChain's optimized recovery workflow.
+
+Measure:
+
+- Demand fulfillment.
+- Total procurement cost.
+- Usable material recovery.
+- Unfulfilled demand.
+- Invalid transaction prevention.
+- Disruption recovery time.
+
+Calculate results from the simulation. Do not hardcode improvements or invent performance percentages.
+
+## MUST NOT DO
+
+- No paid AI tools, paid APIs or paid datasets.
+- No compulsory paid hosting.
+- No blockchain implementation in the MVP.
+- No expensive IoT equipment.
+- No unauthorized industrial data collection.
+- No hazardous, radioactive or biomedical waste transactions.
+- No false claims of chemical purity detection from photographs.
+- No invented market prices, quality measurements or environmental statistics.
+- No automatic financial commitments without human approval.
+- No requirement for waste prediction to complete a transaction.
+- No restriction to a single city.
+- No unnecessary AI chatbot that is disconnected from the core workflow.
+
+## GUARDRAILS
+
+- Clearly distinguish AI-estimated, simulated, self-reported and independently verified data.
+- Never treat AI classification confidence as material purity.
+- Never recommend unsupported material transformations as established facts.
+- Never combine incompatible material grades.
+- Never allocate more material than confirmed available inventory.
+- Never ignore processing losses when calculating usable quantities.
+- Block transactions with missing mandatory quality verification.
+- Require human confirmation for material substitutions.
+- Treat uploaded documents and user inputs as untrusted content.
+- Protect application credentials and confidential industrial information.
+- Store API keys in .env files.
+- Maintain audit records for AI recommendations and automated decisions.
+- Provide manual fallback when AI services are unavailable.
+- Count material as successfully recovered only after confirmed acceptance.
+- Use documented emission factors if environmental impact estimation is implemented.
+
+## UI
+
+Create a professional, responsive web application with forest green, charcoal and white colors.
+
+### Landing Page
+
+- EcoLoopChain logo and branding.
+- Project overview.
+- Industrial waste recovery workflow.
+- Role selection.
+
+### Waste Generator Dashboard
+
+- Upload waste.
+- AI material identification.
+- Quality report upload.
+- Available inventory.
+- Recommended buyers.
+- Offers and transactions.
+
+### Manufacturer Dashboard
+
+- Create material requirements.
+- AI supplier recommendations.
+- Material compatibility results.
+- Alternative raw material suggestions.
+- Consolidated shipment plans.
+- Economic feasibility analysis.
+- Transaction approval.
+
+### Collector and Processing Dashboard
+
+- Register available materials.
+- View pickup opportunities.
+- Manage processing capabilities.
+- Update transaction and handover status.
+
+### AI and Automation Dashboard
+
+- Live AI processing status.
+- Material assessment results.
+- Quality validation results.
+- Recovery pathway visualization.
+- Supplier allocation.
+- Cost and yield calculations.
+- Disruption recovery recommendations.
+- AI decision explanations.
+- Human approval checkpoints.
+
+### Digital Twin Dashboard
+
+- Simulate industrial scenarios.
+- Change waste quantities and manufacturer demand.
+- Simulate supplier cancellation and quality failure.
+- Compare conventional and intelligent recovery methods.
+- Display calculated performance metrics.
+
+### Material Passport
+
+- Unique batch ID.
+- QR code.
+- Material origin.
+- Quantity.
+- Quality evidence status.
+- Transaction history.
+- Delivery acceptance.
+
+## TECH CONSTRAINTS
+
+Use free tools and open-source libraries only.
+
+- Programming: Python 3.11.
+- Frontend: HTML, CSS, JavaScript and Jinja2.
+- Backend: FastAPI.
+- Database: Supabase
+- LLM: Groq free tier using an available supported model.
+- Optional local LLM: Ollama with a lightweight quantized model.
+- RAG: FastEmbed or lightweight TF-IDF retrieval.
+- Embeddings: BAAI/bge-small-en-v1.5, if using FastEmbed.
+- Computer Vision: Suitable pretrained ONNX waste classification model.
+- Inference: ONNX Runtime.
+- Image Processing: Pillow and OpenCV.
+- OCR: Tesseract or direct extraction from text-based PDF reports.
+- Graph-Based Recovery Planning: NetworkX.
+- Optimization: Google OR-Tools.
+- Data Processing: Pandas and NumPy.
+- Maps: Leaflet and OpenStreetMap.
+- QR Generation: Python QRCode.
+- Live Updates: Server-Sent Events or polling.
+- Testing: Pytest.
+- Version Control: Git and GitHub.
+- Deployment: render free tier
+
+Do not train large AI models from scratch during the hackathon.
+
+If a suitable pretrained waste classification model is unavailable, use manual material confirmation and prioritize the working RAG and document intelligence engines.
+
+If Groq becomes unavailable or its free quota is exhausted, preserve core functionality using the validated material knowledge base and deterministic matching rules.
+
+## PHASES
+
+### Phase 0 — Setup (0–2 hours)
+
+Initialize repository, environment, database and datasets.
+
+### Phase 1 — Core Website (2–5 hours)
+
+Build waste generator and manufacturer dashboards, registration forms and inventory management.
+
+### Phase 2 — AI Integration (5–8 hours)
+
+Implement natural language understanding, document extraction, material intelligence and RAG.
+
+### Phase 3 — Quality and Matching Engine (8–11 hours)
+
+Implement compatibility validation, supplier matching and material consolidation.
+
+### Phase 4 — Optimization and Recovery Planning (11–14 hours)
+
+Implement processing pathways, usable material yield and economic optimization.
+
+### Phase 5 — Autonomous Disruption Recovery (14–16 hours)
+
+Implement supplier cancellation, replacement matching and revised recovery recommendations.
+
+### Phase 6 — Transactions and Material Passport (16–18 hours)
+
+Implement human approvals, inventory reservations, transaction tracking and QR generation.
+
+### Phase 7 — Digital Twin and Analytics (18–20 hours)
+
+Build a simplified simulation and calculate comparative performance metrics.
+
+### Phase 8 — Testing and UI Refinement (20–23 hours)
+
+Test successful transactions, quality failures, shortages, cancellations, incompatible materials and AI service failures.
+
+### Phase 9 — Final Demonstration (23–24 hours)
+
+Prepare project documentation, demonstration scenarios and presentation.
+
+## MONETIZATION
+
+- Commission on successful material exchanges.
+- Manufacturer procurement intelligence subscriptions.
+- Logistics coordination fees.
+- Material quality verification partnerships.
+- Enterprise industrial sustainability analytics.
+
+No actual payment processing is required for the hackathon.
+
+## DONE WHEN
+
+- A complete working web application runs locally.
+- AI actively participates in material understanding, document extraction and reuse discovery.
+- Automation actively handles quality checking, supplier matching, consolidation and economic optimization.
+- At least one validated multi-stage recovery pathway works.
+- Supplier cancellation triggers an automatic replacement recommendation.
+- Incompatible materials and duplicate inventory allocations are prevented.
+- Human approval is required before transaction confirmation.
+- QR-based material passports function correctly.
+- At least 15 defined test cases pass.
+- AI decisions and automation actions are visible in the dashboard.
+- Core application functionality remains available during AI service failures.
+- Simulation results are calculated rather than hardcoded.
+- No paid tools or APIs are required.
+- All assumptions, simulated data and known limitations are documented.
+
+## FINAL OBJECTIVE
+
+EcoLoopChain must function as an intelligent industrial resource recovery system, not merely a waste marketplace.
+
+Artificial intelligence discovers what materials can potentially be reused and where.
+
+Automation determines how compatible materials can be collected, processed, allocated and delivered economically.
+
+Human verification ensures that final industrial transactions remain trustworthy and technically appropriate.
+
+The ultimate objective is to reduce industrial waste, lower manufacturing expenses and create a more efficient circular economy.

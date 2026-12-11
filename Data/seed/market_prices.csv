@@ -1,0 +1,32 @@
+material,category,secondary_price_inr_per_t,virgin_price_inr_per_t,is_synthetic
+PET bottle scrap,Plastic,28000,,True
+Sorted PET bales,Plastic,36000,,True
+Washed PET flakes,Plastic,62000,,True
+rPET pellets (food-grade),Plastic,115000,130000,True
+rPET pellets (fibre-grade),Plastic,88000,105000,True
+HDPE drum scrap,Plastic,30000,,True
+HDPE regrind,Plastic,58000,98000,True
+Mixed LDPE film,Plastic,14000,,True
+LDPE agglomerate,Plastic,48000,95000,True
+Aluminium turnings,Metal,115000,,True
+Aluminium briquettes,Metal,135000,,True
+Secondary aluminium ingot,Metal,185000,235000,True
+Steel offcuts,Metal,32000,,True
+Shredded steel scrap,Metal,36000,52000,True
+Copper wire scrap,Metal,640000,,True
+Copper granules,Metal,720000,820000,True
+Cotton cutting waste,Textile,22000,,True
+Opened cotton fibre,Textile,45000,,True
+Recycled cotton yarn,Textile,120000,165000,True
+Polyester fabric waste,Textile,12000,,True
+Recycled polyester fibre,Textile,82000,110000,True
+Corrugated cardboard (OCC),Paper and cardboard,14000,,True
+Baled OCC,Paper and cardboard,17000,,True
+Recycled kraft pulp,Paper and cardboard,34000,52000,True
+Mixed office paper,Paper and cardboard,16000,,True
+Deinked pulp,Paper and cardboard,42000,60000,True
+Pallet wood waste,Wood,3000,,True
+Wood chips,Wood,5500,,True
+Particle board feedstock,Wood,8000,12500,True
+Sawdust,Wood,2500,,True
+Wood pellets,Wood,9000,11000,True

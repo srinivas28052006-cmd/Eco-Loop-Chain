@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}EcoLoopChain{% endblock %} · EcoLoopChain</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♻️</text></svg>">
+<link rel="stylesheet" href="/static/css/app.css?v=3">
+<link rel="stylesheet" href="/static/css/fx.css?v=8">
+<meta name="theme-color" content="#f3f8f5">
+{% block head %}{% endblock %}
+</head>
+<body data-role="{{ role or '' }}" data-org="{{ org_id or '' }}">
+<header class="topbar" id="topbar">
+  <button class="menu-btn" onclick="document.getElementById('topbar').classList.toggle('open')">☰</button>
+  <a class="brand" href="/"><span class="dot">♻</span>EcoLoopChain</a>
+  <nav class="nav">
+    {% set links = [] %}
+    {% if role == 'generator' %}{% set links = links + [('/generator','Waste intake','generator')] %}{% endif %}
+    {% if role == 'manufacturer' %}{% set links = links + [('/manufacturer','Smart matching','manufacturer')] %}{% endif %}
+    {% if role == 'collector' %}{% set links = links + [('/collector','Pickups & processing','collector')] %}{% endif %}
+    {% set links = links + [('/approvals','Approvals & alerts','approvals'),('/map','Logistics map','map'),('/twin','Digital twin','twin'),('/copilot','AI copilot','copilot'),('/admin','Admin & audit','admin')] %}
+    {% for href, label, key in links %}<a href="{{ href }}" class="{{ 'active' if page == key else '' }}">{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="role-pill">
+    <select id="roleSwitch" title="Switch role">
+      <option value="">Choose role…</option>
+      <option value="generator" {{ 'selected' if role=='generator' }}>🏭 Waste generator</option>
+      <option value="manufacturer" {{ 'selected' if role=='manufacturer' }}>⚙️ Manufacturer</option>
+      <option value="collector" {{ 'selected' if role=='collector' }}>🚚 Collector / processor</option>
+      <option value="admin" {{ 'selected' if role=='admin' }}>🛡 Admin</option>
+    </select>
+  </div>
+  <button class="bell" id="bell" title="Live alerts" onclick="location.href='/approvals'">🔔<span class="badge" id="bellBadge">0</span></button>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer>EcoLoopChain · industrial waste-to-resource recovery · all company data shown is <b>synthetic</b> demo data · AI outputs are labelled and require human approval</footer>
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toasts" id="toasts"></div>
+<script src="/static/js/app.js?v=9"></script>
+<script src="/static/js/fx.js?v=9"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

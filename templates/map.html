@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Logistics map{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">{% endblock %}
+{% block content %}
+<div class="row"><h1 style="margin:0">Logistics map</h1>
+  <div class="legend auto"><span><i style="background:#2f3a35"></i>Waste generators</span><span><i style="background:#e8901a"></i>Collectors</span><span><i style="background:#3bb273"></i>Processing facilities</span><span><i style="background:#1f7a4a"></i>Manufacturers</span><span><i style="background:#1f7a4a;height:3px"></i>Reserved routes</span><span><i style="background:#8a9a92;height:3px"></i>Proposed routes</span></div></div>
+<div id="map" class="map tall" style="margin-top:12px"></div>
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/leaflet/leaflet.js"></script><script>
+(async () => {
+  const map = baseMap("map"), d = await api("/api/map");
+  const g = {gen: L.layerGroup().addTo(map), fac: L.layerGroup().addTo(map), man: L.layerGroup().addTo(map), res: L.layerGroup().addTo(map), prop: L.layerGroup().addTo(map)};
+  d.factories.forEach((f) => L.marker([f.lat, f.lon], {icon: ICON(f.factory_id.startsWith("C") ? "#e8901a" : "#2f3a35", f.factory_id.startsWith("C") ? "♻" : "🏭")}).bindPopup(`<b>${esc(f.name)}</b><br>${esc(f.sector)} · ${esc(f.city)}<br><span class="small">${esc((f.typical_wastes || "").replace(/\|/g, ", "))}</span>`).addTo(g.gen));
+  d.facilities.forEach((f) => L.marker([f.lat, f.lon], {icon: ICON("#3bb273", "⚙")}).bindPopup(`<b>${esc(f.name)}</b><br>${esc(f.facility_type)} · ${f.capacity_t_per_day} t/day`).addTo(g.fac));
+  d.manufacturers.forEach((m) => L.marker([m.lat, m.lon], {icon: ICON("#1f7a4a", "M")}).bindPopup(`<b>${esc(m.name)}</b><br>Needs ${esc(m.primary_need)}`).addTo(g.man));
+  d.routes.forEach((r) => { const reserved = ["reserved", "in_transit"].includes(r.status); const l = L.polyline(r.stops.map((s) => [s.lat, s.lon]), {color: reserved ? "#1f7a4a" : "#8a9a92", weight: reserved ? 4 : 2, dashArray: reserved ? null : "6 6", className: reserved ? "flow-route" : ""}).bindPopup(`Plan <a href="/plans/${r.plan_id}">${esc(r.plan_id)}</a> · ${esc(r.status)}`); l.addTo(reserved ? g.res : g.prop); });
+  g.res.eachLayer((l) => l.bringToFront && l.bringToFront());  // keep confirmed routes above the dashed proposals
+  L.control.layers(null, {"Generators & collectors": g.gen, "Processing facilities": g.fac, "Manufacturers": g.man, "Reserved routes": g.res, "Proposed routes": g.prop}).addTo(map);
+})();
+</script>{% endblock %}

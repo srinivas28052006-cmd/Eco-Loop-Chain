@@ -1,0 +1,169 @@
+{% extends "base.html" %}{% block title %}Waste intake{% endblock %}
+{% block content %}
+<div class="row" style="margin-bottom:12px"><h1 style="margin:0">Waste intake</h1><div class="auto small muted">Acting as</div><select id="org" style="max-width:360px"></select></div>
+<div class="grid g-side">
+  <section class="card">
+    <h2>Register a waste batch</h2>
+    <div class="wizard-steps"><div id="w1"></div><div id="w2"></div><div id="w3"></div></div>
+    <div class="grid g2">
+      <div><label>1 · Photo of the waste</label><div class="drop" id="photoDrop">📷 Drop a photo or click to upload<div class="small muted">JPG / PNG, max 8 MB</div><div id="photoPrev"></div></div><input type="file" id="photo" accept="image/*" hidden>
+        <div id="visionOut" class="small" style="margin-top:8px"></div></div>
+      <div><label>2 · Quality report (optional)</label><div class="drop" id="repDrop">📄 Drop a lab report<div class="small muted">PDF, image or .txt</div></div><input type="file" id="report" accept=".pdf,.txt,image/*" hidden>
+        <div id="repOut" class="small" style="margin-top:8px"></div></div>
+    </div>
+    <label>3 · Confirm details</label>
+    <form id="batchForm">
+      <div class="row"><div><label>Category</label><select name="category" id="category"></select></div><div><label>Material</label><select name="material" id="material" required></select></div></div>
+      <div class="row"><div><label>Quantity (t)</label><input name="quantity_t" type="number" step="0.1" min="0.1" required></div><div><label>Asking price (₹/t)</label><input name="price_inr_per_t" type="number" step="100" placeholder="market price if blank"></div></div>
+      <div class="row"><div><label>Contamination (%)</label><input name="contamination_pct" type="number" step="0.01" min="0" max="100"></div><div><label>Moisture (%)</label><input name="moisture_pct" type="number" step="0.01" min="0" max="100"></div></div>
+      <div class="row"><div><label>Evidence status</label><select name="verification_status"><option>self-reported</option><option>independently verified</option><option>AI-estimated</option></select></div></div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="confirmCat" style="width:auto" required title="Please confirm the category before publishing"> I confirm the material category is correct</label>
+      <div id="stdHint" class="small muted"></div>
+      <div class="row" style="margin-top:12px"><button class="btn auto" id="submitBatch">Publish batch</button><span class="small muted">Hazardous, biomedical and radioactive waste are not accepted.</span></div>
+    </form>
+    <div id="batchResult"></div>
+  </section>
+  <section>
+    <div class="card"><h2>Offers waiting for you</h2><div id="offers"><div class="empty">Loading…</div></div></div>
+    <div class="card" style="margin-top:18px"><h2>My inventory</h2><div class="table-wrap"><table id="inv"></table></div></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+const KIND = ROLE === "collector" ? "collector" : "generator";
+let state = {image: null, vision: null, report: null};
+let STD = {};
+// Plain-language help: what "contamination" usually is for each material family, and why buyers care.
+const CONTAM = {
+  "Plastic": {usual: "labels, caps, other plastic types (like PVC), dirt and food left inside", why: "other plastics melt differently and spoil the recycled pellets"},
+  "Metal": {usual: "plastic, rubber, other metals, oil and paint", why: "mixed-in material changes the alloy and makes the new metal weaker"},
+  "Paper and cardboard": {usual: "plastic tape and film, staples, wax-coated board and food waste", why: "plastic and wax don't turn into pulp — they clog the machines and weaken the new paper"},
+  "Textile": {usual: "synthetic fibres, buttons and zips, dust and oil stains", why: "the wrong fibres break the spinning process and weaken the new yarn"},
+  "Wood": {usual: "nails, paint, glue, plastic and soil", why: "metal damages the chippers, and paint or glue makes the wood unsafe for boards or fuel"},
+};
+const kgPerT = (pct) => Math.round(pct * 10).toLocaleString("en-IN");
+const mark = (ok) => ok == null ? "" : ok ? ' <span style="color:var(--green-2)">✓ OK</span>' : ' <span style="color:var(--bad)">✗ too high</span>';
+function explainReport(p) {
+  const cat = p.category || $("#category").value, c = CONTAM[cat] || {usual: "anything that is not the material itself", why: "it lowers the quality of the recycled product"};
+  const std = STD[$("#material").value];
+  const rows = (p.findings || []), fails = rows.filter((r) => r.status === "FAIL");
+  const labLimit = (re) => rows.find((r) => re.test(r.parameter || ""));
+  const cRow = labLimit(/contamin|impurit|foreign/i), mRow = labLimit(/moist/i);
+  const parts = [];
+  if (p.contamination_pct != null) {
+    parts.push(`<li><b>Contamination ${p.contamination_pct}%</b> — about <b>${kgPerT(p.contamination_pct)} kg in every tonne</b> is not ${esc(cat.toLowerCase())}.
+      ${p.contaminants ? `This report says it is: <b>${esc(p.contaminants)}</b>${/foreign|other|impurit|misc|outthrow|prohibit/i.test(p.contaminants) ? ` — for ${esc(cat.toLowerCase())} that usually means ${c.usual}` : ""}.` : `The report doesn't say what it is; for ${esc(cat.toLowerCase())} it is usually ${c.usual}.`}
+      <br><span class="muted">Why it matters: ${c.why}.</span>
+      ${cRow?.limit ? `<br>Lab limit: ${esc(cRow.limit)}${cRow.status ? mark(cRow.status === "PASS") : ""}` : ""}
+      ${std ? `<br>EcoLoop buyers accept up to ${std.max_contamination_pct}% for ${esc($("#material").value)}${mark(p.contamination_pct <= std.max_contamination_pct)}` : ""}</li>`);
+  }
+  if (p.moisture_pct != null) {
+    parts.push(`<li><b>Moisture ${p.moisture_pct}%</b> — about <b>${kgPerT(p.moisture_pct)} kg of water in every tonne</b>. Buyers don't want to pay for or transport water, and damp material can rot, rust or go mouldy.
+      ${mRow?.limit ? `<br>Lab limit: ${esc(mRow.limit)}${mRow.status ? mark(mRow.status === "PASS") : ""}` : ""}
+      ${std ? `<br>EcoLoop buyers accept up to ${std.max_moisture_pct}%${mark(p.moisture_pct <= std.max_moisture_pct)}` : ""}</li>`);
+  }
+  const others = rows.filter((r) => r !== cRow && r !== mRow);
+  if (others.length) parts.push(`<li>Other tests: ${others.map((r) => `${esc(r.parameter)} <b>${esc(r.result)}</b>${r.limit ? ` (limit ${esc(r.limit)})` : ""}${r.status ? mark(r.status === "PASS") : ""}`).join("; ")}</li>`);
+  if (p.conclusion) parts.push(`<li>Lab's conclusion: <i>"${esc(p.conclusion)}"</i></li>`);
+  const tooC = std && p.contamination_pct != null && p.contamination_pct > std.max_contamination_pct;
+  const tooM = std && p.moisture_pct != null && p.moisture_pct > std.max_moisture_pct;
+  const bad = fails.length || tooC || tooM;
+  const todo = [tooC || fails.some((r) => /contamin|foreign|impurit|wax|label|cap/i.test(r.parameter)) ? `sort out the ${p.contaminants ? esc(p.contaminants) : "unwanted items"}` : null,
+                tooM || fails.some((r) => /moist/i.test(r.parameter)) ? "dry it under cover" : null].filter(Boolean);
+  const head = bad ? `⚠ This batch fails ${fails.length ? fails.length + " lab check" + (fails.length > 1 ? "s" : "") : "the buyer standard"}${todo.length ? ` — ${todo.join(" and ")}, then test again` : ""}. You can still publish it, but buyers will see it as below standard.`
+                   : "✅ Within limits — good to sell.";
+  return `<div class="alert ${bad ? "warn" : "ok"}" style="margin-top:8px"><b>What this report means</b><div style="margin:4px 0 2px">${head}</div><ul style="margin:4px 0 0 18px;padding:0">${parts.join("")}</ul></div>`;
+}
+function stdHint() {
+  const mat = $("#material").value, std = STD[mat], F = $("#batchForm"); if (!std) { $("#stdHint").innerHTML = ""; return; }
+  const c = F.contamination_pct.value === "" ? null : +F.contamination_pct.value, m = F.moisture_pct.value === "" ? null : +F.moisture_pct.value;
+  $("#stdHint").innerHTML = `Buyer standard for ${esc(mat)}: contamination ≤ ${std.max_contamination_pct}%, moisture ≤ ${std.max_moisture_pct}%${std.mandatory_evidence ? ", independent lab test required" : ""}.
+    ${c != null ? ` Yours: contamination ${c}%${mark(c <= std.max_contamination_pct)}` : " Contamination not entered yet — buyers can't see the quality without it."}${m != null ? `, moisture ${m}%${mark(m <= std.max_moisture_pct)}` : ""}`;
+}
+const done = (n) => $("#w" + n).classList.add("done");
+(async () => {
+  await orgPicker($("#org"), KIND);
+  const m = await meta();
+  $("#category").innerHTML = m.categories.map((c) => `<option>${c}</option>`).join("");
+  const fill = () => { $("#material").innerHTML = m.materials.filter((x) => x.category === $("#category").value).map((x) => `<option>${esc(x.material)}</option>`).join(""); };
+  $("#category").onchange = () => { fill(); stdHint(); }; fill();
+  STD = await api("/api/standards").catch(() => ({}));
+  $("#material").addEventListener("change", () => { stdHint(); if (state.report) $("#repExplain").innerHTML = explainReport(state.report); });
+  const F0 = $("#batchForm"); F0.contamination_pct.addEventListener("input", stdHint); F0.moisture_pct.addEventListener("input", stdHint); stdHint();
+  load();
+})();
+dropZone($("#photoDrop"), $("#photo"), async (f) => {
+  $("#photoPrev").innerHTML = `<img src="${URL.createObjectURL(f)}">`;
+  $("#visionOut").innerHTML = '<span class="spinner dark"></span> Classifying…';
+  const fd = new FormData(); fd.append("image", f);
+  try {
+    const r = await api("/api/intake/classify", {method: "POST", body: fd}); state.vision = r; state.image = r.image_path; done(1);
+    if (r.category) { $("#category").value = r.category; $("#category").dispatchEvent(new Event("change")); }
+    $("#visionOut").innerHTML = r.category ? `<span class="chip ai">AI-estimated</span> <b>${esc(r.category)}</b> (${esc(r.raw_label)})<div class="conf" title="confidence"><div style="width:${r.confidence * 100}%"></div></div>${Math.round(r.confidence * 100)}% confidence. ${esc(r.message)}`
+      : `<div class="alert warn">${esc(r.message)}</div>`;
+    $("#confirmCat").checked = !r.needs_confirmation && !!r.category;
+  } catch (e) { $("#visionOut").innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; }
+});
+dropZone($("#repDrop"), $("#report"), async (f) => {
+  $("#repOut").innerHTML = '<span class="spinner dark"></span> Reading report…';
+  const fd = new FormData(); fd.append("report", f);
+  try {
+    const r = await api("/api/intake/extract", {method: "POST", body: fd}); done(2);
+    if (!r.ok) { $("#repOut").innerHTML = `<div class="alert warn">${esc(r.message)}</div>`; return; }
+    const p = r.properties; state.report = {...p, extracted_by: r.extracted_by, text_preview: r.text_preview};
+    const F = $("#batchForm");
+    if (p.contamination_pct != null) F.contamination_pct.value = p.contamination_pct;
+    if (p.moisture_pct != null) F.moisture_pct.value = p.moisture_pct;
+    // A lab report beats an uncertain photo guess; a confident photo that disagrees is flagged for the user.
+    const photoCat = state.vision?.category, photoSure = photoCat && !state.vision.needs_confirmation;
+    if (p.category && !photoSure) { $("#category").value = p.category; $("#category").dispatchEvent(new Event("change")); }
+    // Pick the material option that shares the most words with what the report names (e.g. "PET bottle scrap").
+    const said = `${p.material || ""} ${r.text_preview || ""}`.toLowerCase();
+    const best = [...$("#material").options].map((o) => [o, o.value.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && said.includes(w)).length])
+      .sort((x, y) => y[1] - x[1])[0];
+    if (best && best[1] > 0) { $("#material").value = best[0].value; }
+    const clash = p.category && photoCat && p.category !== photoCat
+      ? `<div class="alert warn" style="margin-top:6px">The photo looks like <b>${esc(photoCat)}</b> but the report says <b>${esc(p.category)}</b>. ${photoSure ? "Please check the category below." : "Using the report's category."}</div>` : "";
+    if (p.independently_tested) F.verification_status.value = "independently verified";
+    $("#repOut").innerHTML = `<span class="chip ai">${esc(r.extracted_by)}</span> · ${esc(r.method.startsWith("groq_vision_ocr") ? "scanned image read by AI (OCR)" : r.method === "tesseract" ? "scanned image read by OCR" : r.method === "pdfplumber" ? "PDF text" : r.method === "plain_text" ? "text file" : r.method)}<br>Contamination <b>${p.contamination_pct ?? "?"}%</b>, moisture <b>${p.moisture_pct ?? "?"}%</b>, lab ${esc(p.lab || "?")}, date ${esc(p.report_date || "?")}<div class="muted">${esc(r.provenance)}</div>${clash}<div id="repExplain">${explainReport(p)}</div>`;
+    stdHint();
+  } catch (e) { $("#repOut").innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; }
+});
+$("#batchForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); const F = e.target; const btn = $("#submitBatch"); busy(btn, true, "Publishing…");
+  const num = (v) => v === "" ? null : +v;
+  const body = {factory_id: $("#org").value, material: F.material.value, quantity_t: +F.quantity_t.value, price_inr_per_t: num(F.price_inr_per_t.value),
+    contamination_pct: num(F.contamination_pct.value), moisture_pct: num(F.moisture_pct.value), verification_status: F.verification_status.value,
+    image_path: state.image, ai_category: state.vision?.category || null, ai_confidence: state.vision?.confidence || null,
+    category_confirmed: $("#confirmCat").checked, report: state.report};
+  try {
+    const b = await api("/api/batches", {method: "POST", body}); done(3);
+    $("#batchResult").innerHTML = `<div class="alert ${b.quality.status === "pass" ? "ok" : b.quality.status === "conditional" ? "warn" : "bad"}"><b>Batch ${esc(b.batch_id)} published.</b> Quality check: ${chip(b.quality.status)} ${esc(b.quality.reasons.map(tidy).join(" "))}</div>` + routeMsg(b.routing);
+    F.reset(); state = {image: null, vision: null, report: null}; $("#photoPrev").innerHTML = ""; $("#visionOut").innerHTML = ""; $("#repOut").innerHTML = ""; stdHint(); load();
+  } catch (err) { $("#batchResult").innerHTML = `<div class="alert bad">${esc(err.message)}</div>`; }
+  busy(btn, false);
+});
+function routeMsg(r) {
+  if (!r) return "";
+  const outs = r.outputs?.length ? ` It can become: <b>${r.outputs.slice(0, 4).map(esc).join(", ")}</b>.` : "";
+  if (r.demands?.length) return `<div class="alert ok small" style="margin-top:8px">📨 <b>Sent to ${r.demands.length} buyer request${r.demands.length > 1 ? "s" : ""}:</b> ${r.demands.slice(0, 4).map((d) => `${esc(d.manufacturer_name)} (${esc(d.demand_id)} · ${esc(d.material)})`).join(", ")}. Their plans are being re-optimised now and the buyers are notified.${outs}</div>`;
+  return `<div class="alert info small" style="margin-top:8px">🛒 <b>No open buyer request needs this yet.</b> It is listed as available supply on the Smart matching page, buyers have been notified, and it will be offered automatically as soon as a matching request is made.${outs}</div>`;
+}
+async function load() {
+  const org = $("#org").value; if (!org) return;
+  const inv = await api(`/api/batches?factory_id=${org}`);
+  $("#inv").innerHTML = `<tr><th>Batch</th><th>Material</th><th>Available</th><th>Quality</th><th>Status</th><th></th></tr>` + (inv.map((b) => `<tr><td>${esc(b.batch_id)}</td><td>${esc(b.material)}<div class="tiny muted">${b.contamination_pct ?? "?"}% contam.</div></td>
+    <td>${tons(b.available_t)}<div class="tiny muted">of ${tons(b.quantity_t)}</div></td><td>${verChip(b.verification_status)}</td><td>${chip(b.status)}</td>
+    <td>${b.status === "available" ? `<button class="btn danger sm" onclick="cancelBatch('${b.batch_id}',this)">Cancel</button>` : ""}</td></tr>`).join("") || `<tr><td colspan=6 class="empty">No batches yet.</td></tr>`);
+  const plans = await api(`/api/plans?factory_id=${org}&status=proposed,buyer_approved,seller_approved,reserved,in_transit`);
+  const full = await Promise.all(plans.slice(0, 8).map((p) => api(`/api/plans/${p.plan_id}`)));
+  $("#offers").innerHTML = full.map((p) => `<div class="small muted">For ${esc(p.manufacturer?.name)} · ${tons(p.demand?.quantity_t)} ${esc(p.demand?.material)}</div>` + planCard(p)).join("") || '<div class="empty">No offers yet. Manufacturers\' matches that use your batches appear here.</div>';
+}
+async function cancelBatch(id, btn) {
+  if (!confirm(`Cancel batch ${id}? Any plans using it will be re-planned automatically.`)) return;
+  busy(btn, true);
+  try { const r = await api(`/api/batches/${id}/cancel`, {method: "POST", body: {reason: "Supplier cancelled"}}); toast(`Cancelled. ${r.recovery.length} replacement plan(s) generated in ${r.recovery_ms} ms.`, "warning", "/approvals"); load(); }
+  catch (e) { toast(e.message, "error"); busy(btn, false); }
+}
+document.addEventListener("plan-updated", load);
+</script>{% endblock %}

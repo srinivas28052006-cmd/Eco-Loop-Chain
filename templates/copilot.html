@@ -1,0 +1,73 @@
+{% extends "base.html" %}{% block title %}AI copilot{% endblock %}
+{% block content %}
+<h1>Knowledge copilot</h1>
+<p class="muted">Ask about reuse cases, material specifications and recovery options. Answers come only from the indexed SYMBA IS cases, ReMA/ISRI 2026 specifications and the CPCB reference report, with citations. Hazardous waste and prompt-injection attempts are blocked.</p>
+<div class="grid g-side">
+  <section class="card">
+    <textarea id="q" rows="3" placeholder="e.g. How can textile cutting waste be reused by another industry?"></textarea>
+    <div class="row" style="margin-top:8px"><div><label>Material filter</label><select id="tag"><option value="">Any</option></select></div><div><label>Source</label><select id="src"><option value="">All sources</option><option value="SYMBA_IS_Solutions_v3.0">SYMBA IS solutions</option><option value="ReMA_ISRI_2026">ReMA/ISRI 2026 specs</option><option value="Reference_PDF">CPCB reference</option></select></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn auto" id="ask">Ask</button><div id="ex"></div></div>
+    <div id="out" style="margin-top:14px"></div>
+  </section>
+  <section class="card"><h2>Where this comes from</h2><div id="cites"><div class="muted small">The documents behind each answer appear here. Numbers like <span class="ref">1</span> in the answer point to them.</div></div></section>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+const EX = ["Reuse options for aluminium turnings", "Specification for baled corrugated cardboard (OCC)", "Industrial symbiosis cases for wood waste"];
+$("#ex").innerHTML = EX.map((e) => `<span class="chip clickable" style="margin:2px">${e}</span>`).join("");
+$$("#ex .chip").forEach((c) => c.onclick = () => { $("#q").value = c.textContent; ask(); });
+const SRC = {ReMA_ISRI_2026: "ReMA/ISRI 2026 scrap specifications", "SYMBA_IS_Solutions_v3.0": "SYMBA industrial symbiosis cases",
+             Reference_PDF: "CPCB reference report"};
+const srcName = (s) => SRC[s] || String(s || "").replace(/_/g, " ");
+// Small, safe markdown renderer: text is HTML-escaped first, then bold/lists/tables/citations are added.
+function renderAnswer(text, results) {
+  const ids = results.map((x) => x.chunk_id), srcs = results.map((x) => x.source);
+  const inline = (s) => esc(s).replace(/&lt;br\s*\/?&gt;/gi, "; ").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\[([A-Za-z0-9_.\-]+(?:\s*,\s*[A-Za-z0-9_.\-]+)*)\]/g, (m, inner) => inner.split(/\s*,\s*/).map((id) => {
+      const n = ids.indexOf(id) + 1 || srcs.indexOf(id) + 1;
+      return n ? `<a class="ref" href="#src-${n}" title="${esc(srcName(results[n - 1].source))}">${n}</a>` : m;
+    }).join(""));
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
+  let html = "", list = null, table = [];
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter((r) => !/^\s*\|?\s*:?-{2,}/.test(r)).map((r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => inline(c.trim())));
+    html += `<table class="tbl small"><thead><tr>${rows[0].map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    table = [];
+  };
+  for (const raw of lines) {
+    const ln = raw.trim();
+    if (ln.startsWith("|")) { close(); table.push(ln); continue; }
+    flushTable();
+    let m;
+    if (!ln) { close(); continue; }
+    if ((m = ln.match(/^#{1,6}\s+(.*)/))) { close(); html += `<p><b>${inline(m[1])}</b></p>`; }
+    else if ((m = ln.match(/^[-*•]\s+(.*)/))) { if (list !== "ul") { close(); html += "<ul>"; list = "ul"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = ln.match(/^\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); html += "<ol>"; list = "ol"; } html += `<li>${inline(m[1])}</li>`; }
+    else { close(); html += `<p>${inline(ln)}</p>`; }
+  }
+  flushTable(); close();
+  return html;
+}
+meta().then((m) => $("#tag").innerHTML += m.categories.map((c) => `<option>${c}</option>`).join(""));
+async function ask() {
+  const btn = $("#ask"); busy(btn, true, "Thinking…"); $("#out").innerHTML = "";
+  try {
+    const r = await api("/api/rag/ask", {method: "POST", body: {query: $("#q").value, material_tag: $("#tag").value || null, source: $("#src").value || null}});
+    const lvl = r.mode.startsWith("guardrail") ? "warn" : "ok";
+    const results = r.retrieval.results || [];
+    const MODE = {groq_llm: "AI answer from your documents", deterministic_fallback: "AI offline: matching documents listed",
+                  guardrail_no_match: "No matching documents", guardrail_blocked_input: "Question blocked",
+                  guardrail_post_adjusted: "AI answer (sources added by safety check)"};
+    $("#out").innerHTML = `<div class="row small"><span class="chip ${r.mode === "groq_llm" ? "ai" : lvl === "warn" ? "warn" : ""}">${esc(MODE[r.mode] || r.mode.replace(/_/g, " "))}</span></div>
+      <div class="answer md" style="margin-top:8px">${renderAnswer(r.answer, results)}</div>
+      <details class="tiny muted" style="margin-top:6px"><summary>Technical details</summary>mode: ${esc(r.mode)}${r.model ? ` · model: ${esc(r.model)}` : ""} · retrieval: ${esc(r.retrieval.mode || r.retrieval.status)} · ${r.elapsed_ms} ms</details>
+      <div class="tiny muted" style="margin-top:6px">AI summary of reference documents. Always confirm with a quality report and the buyer before trading.</div>`;
+    $("#cites").innerHTML = results.map((x, i) => `<div class="cite" id="src-${i + 1}"><span class="ref">${i + 1}</span> <b>${esc(srcName(x.source))}</b>${x.page ? ` · page ${x.page}` : ""}
+      <details><summary class="small">Show the original text</summary><div class="small" style="margin-top:4px">${esc(x.preview)}…</div><div class="tiny muted">ID ${esc(x.chunk_id)} · match ${Math.round(x.score * 100)}%</div></details></div>`).join("") || '<div class="muted small">No sources passed the relevance threshold.</div>';
+  } catch (e) { $("#out").innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; }
+  busy(btn, false);
+}
+$("#ask").onclick = ask; $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask(); });
+</script>{% endblock %}

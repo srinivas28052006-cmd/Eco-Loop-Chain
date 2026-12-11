@@ -1,0 +1,39 @@
+required_material,acceptable_material,relation,requires_approval,notes,is_synthetic
+PET bottle scrap,PET bottle scrap,direct,False,Exact match,True
+Sorted PET bales,Sorted PET bales,direct,False,Exact match,True
+Washed PET flakes,Washed PET flakes,direct,False,Exact match,True
+rPET pellets (food-grade),rPET pellets (food-grade),direct,False,Exact match,True
+rPET pellets (fibre-grade),rPET pellets (fibre-grade),direct,False,Exact match,True
+HDPE drum scrap,HDPE drum scrap,direct,False,Exact match,True
+HDPE regrind,HDPE regrind,direct,False,Exact match,True
+Mixed LDPE film,Mixed LDPE film,direct,False,Exact match,True
+LDPE agglomerate,LDPE agglomerate,direct,False,Exact match,True
+Aluminium turnings,Aluminium turnings,direct,False,Exact match,True
+Aluminium briquettes,Aluminium briquettes,direct,False,Exact match,True
+Secondary aluminium ingot,Secondary aluminium ingot,direct,False,Exact match,True
+Steel offcuts,Steel offcuts,direct,False,Exact match,True
+Shredded steel scrap,Shredded steel scrap,direct,False,Exact match,True
+Copper wire scrap,Copper wire scrap,direct,False,Exact match,True
+Copper granules,Copper granules,direct,False,Exact match,True
+Cotton cutting waste,Cotton cutting waste,direct,False,Exact match,True
+Opened cotton fibre,Opened cotton fibre,direct,False,Exact match,True
+Recycled cotton yarn,Recycled cotton yarn,direct,False,Exact match,True
+Polyester fabric waste,Polyester fabric waste,direct,False,Exact match,True
+Recycled polyester fibre,Recycled polyester fibre,direct,False,Exact match,True
+Corrugated cardboard (OCC),Corrugated cardboard (OCC),direct,False,Exact match,True
+Baled OCC,Baled OCC,direct,False,Exact match,True
+Recycled kraft pulp,Recycled kraft pulp,direct,False,Exact match,True
+Mixed office paper,Mixed office paper,direct,False,Exact match,True
+Deinked pulp,Deinked pulp,direct,False,Exact match,True
+Pallet wood waste,Pallet wood waste,direct,False,Exact match,True
+Wood chips,Wood chips,direct,False,Exact match,True
+Particle board feedstock,Particle board feedstock,direct,False,Exact match,True
+Sawdust,Sawdust,direct,False,Exact match,True
+Wood pellets,Wood pellets,direct,False,Exact match,True
+rPET pellets (fibre-grade),rPET pellets (food-grade),substitute,True,Food-grade can always serve fibre use (over-spec).,True
+Recycled polyester fibre,rPET pellets (fibre-grade),substitute,True,Pellets can be spun on site.,True
+HDPE regrind,LDPE agglomerate,substitute,True,Only for non-structural moulded parts.,True
+Particle board feedstock,Wood chips,substitute,True,Requires in-house screening.,True
+Recycled kraft pulp,Deinked pulp,substitute,True,"Lower strength, acceptable for liner.",True
+Shredded steel scrap,Steel offcuts,substitute,False,Offcuts accepted directly by EAF.,True
+Secondary aluminium ingot,Aluminium briquettes,substitute,True,Only if buyer has melting furnace.,True

@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% block title %}Pickups & processing{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">{% endblock %}
+{% block content %}
+<div class="row" style="margin-bottom:12px"><h1 style="margin:0">Pickups & processing</h1><div class="auto small muted">Acting as</div><select id="org" style="max-width:360px"></select><a class="btn secondary auto" href="/generator">+ Register collected material</a></div>
+<div class="grid g-side">
+  <section class="card"><h2>Pickup opportunities <span class="nbadge" id="pkN"></span></h2><p class="small muted">Reserved loads waiting for collection, and loads on the road. Dispatch a load when it leaves; the receiving factory accepts it by scanning the QR passport.</p><div class="table-wrap"><table id="pickups"></table></div></section>
+  <section class="card"><h2>Map</h2><div id="map" class="map"></div></section>
+</div>
+<div class="card" style="margin-top:18px"><div class="row"><h2 style="margin:0">New waste lots published <span class="nbadge" id="lotN"></span></h2><span class="auto small muted">Accept a pickup to collect a lot and take it to the nearest processor (shortest route) · live</span></div>
+  <div class="table-wrap" style="margin-top:8px"><table id="lots"><tr><td class="muted">Loading…</td></tr></table></div></div>
+<style>.nbadge{display:inline-block;min-width:22px;padding:2px 8px;border-radius:20px;background:#e8901a;color:#fff;font-size:.72rem;font-weight:800;vertical-align:middle;text-align:center}.nbadge:empty{display:none}
+.chip.new{background:#e8901a;color:#fff;animation:nb 1.4s infinite}@keyframes nb{50%{opacity:.55}}</style>
+<div class="card" style="margin-top:18px"><h2>Completed pickups</h2><div class="table-wrap"><table id="done"></table></div></div>
+<div class="card" style="margin-top:18px"><h2>Processing network & capabilities</h2><div class="table-wrap"><table id="fac"></table></div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/leaflet/leaflet.js"></script><script>
+let map;
+(async () => { await orgPicker($("#org"), "collector"); load(); })();
+async function load() {
+  const d = await api("/api/map");
+  const [pp, ALL] = await Promise.all([api("/api/passports"), api("/api/pickups")]), PK = ALL.filter((k) => ["assigned", "collected"].includes(k.status)); window.PKALL = ALL;
+  const open = pp.filter((p) => ["reserved", "in_transit"].includes(p.status) && !p.pickup_id);
+  $("#pkN").textContent = (open.filter((p) => p.status === "reserved").length + PK.length) || "";
+  const done = ALL.filter((k) => k.status === "at_facility");
+  $("#done").innerHTML = done.length ? `<tr><th>Passport</th><th>Material</th><th>Load</th><th>Delivered to</th><th>By</th></tr>` + done.map((k) => `<tr><td><a href="/passport/${k.passport_id}">📱 ${esc(k.passport_id)}</a></td><td>${esc(k.material)}</td><td>${tons(k.quantity_t)}</td><td class="small">${esc(k.facility_name)}<div class="muted">${esc(k.process)}</div></td><td class="small">${esc(k.collector_name || "")}<div class="muted">${when(k.updated_at)}</div></td></tr>`).join("") : `<tr><td class="muted">No completed pickups yet.</td></tr>`;
+  loadLots();
+  const jobs = PK.map((k) => `<tr><td class="small"><a href="/passport/${k.passport_id}">📱 ${esc(k.passport_id)}</a><div class="muted mono">${esc(k.pickup_id)} · lot ${esc(k.batch_id)}</div></td><td>${esc(k.material)}<div class="small muted">${esc(k.source_name)} → ${esc(k.facility_name)} · ${k.distance_km} km</div></td><td>${tons(k.quantity_t)}</td>
+    <td>${k.status === "assigned" ? `<button class="btn sm" onclick="pk('${k.pickup_id}','collect',this)">📦 Mark collected</button>` : `<button class="btn sm" onclick="pk('${k.pickup_id}','deliver',this)">🏭 Delivered to processor</button>`}<div class="small muted">${esc(k.collector_name || "")}</div></td></tr>`).join("");
+  $("#pickups").innerHTML = `<tr><th>Job</th><th>Material</th><th>Load</th><th></th></tr>` + jobs + (open.map((p) => `<tr><td><a href="/passport/${p.passport_id}">${esc(p.passport_id)}</a></td><td>${esc(p.material)}</td><td>${tons(p.input_t)}</td><td>${chip(p.status)}</td>
+    <td>${p.status === "reserved" ? `<button class="btn sm" onclick="act('${p.passport_id}','dispatch',this)">🚚 Dispatch</button>` : `<a class="btn secondary sm" href="/passport/${p.passport_id}">Open passport</a>`}</td></tr>`).join("") || `<tr><td colspan=5 class="empty">No pickups yet. They appear when a plan is approved by all parties.</td></tr>`);
+  const caps = {};
+  d.facilities.forEach((f) => (caps[f.facility_type] = caps[f.facility_type] || []).push(f));
+  $("#fac").innerHTML = `<tr><th>Facility</th><th>Type</th><th>Processes</th><th>Capacity</th><th>City</th></tr>` + d.facilities.map((f) => `<tr><td>${esc(f.name)}</td><td><span class="chip">${esc(f.facility_type)}</span></td><td>${esc(f.processes.replace(/\|/g, ", "))}</td><td>${f.capacity_t_per_day} t/day</td><td>${esc(f.city)}</td></tr>`).join("");
+  if (!map) map = baseMap("map");
+  d.facilities.forEach((f) => L.marker([f.lat, f.lon], {icon: ICON("#6aa889", "⚙")}).bindPopup(`<b>${esc(f.name)}</b><br>${esc(f.processes)}`).addTo(map));
+  d.pickups.forEach((p) => L.marker([p.lat, p.lon], {icon: ICON(p.status === "in_transit" ? "#1f5f9e" : "#b7791f", "📦")}).bindPopup(`<b>${esc(p.material)}</b> ${tons(p.input_t)}<br>${esc(p.name)}<br><a href="/passport/${p.passport_id}">passport</a>`).addTo(map));
+  d.routes.filter((r) => ["reserved", "in_transit"].includes(r.status)).forEach((r) => drawRoute(map, r.stops));
+  (window.PKALL || []).filter((k) => k.status !== "at_facility").forEach((k) => { drawRoute(map, k.route.stops, "#e8901a"); k.route.stops.forEach((s) => L.marker([s.lat, s.lon], {icon: ICON(s.type === "facility" ? "#1f7a4a" : "#e8901a", s.type === "facility" ? "⚙" : s.type === "origin" ? "📦" : "🚚")}).bindPopup(`<b>${esc(s.name)}</b>`).addTo(map)); });
+  const pts = [...d.facilities, ...d.pickups].map((x) => [x.lat, x.lon]);
+  if (pts.length) map.fitBounds(pts, {padding: [20, 20]});
+}
+async function loadLots() {
+  try { const rows = await api("/api/supply?limit=10"), DAY = 864e5;
+    const fresh = rows.filter((r) => Date.now() - new Date(r.created_at) < DAY); $("#lotN").textContent = fresh.length ? fresh.length + " new" : "";
+    $("#lots").innerHTML = `<tr><th>Lot</th><th>Material</th><th>Available</th><th>Pickup point</th><th>Can become</th><th></th></tr>` + (rows.map((r) => `<tr><td class="mono small">${esc(r.batch_id)}</td>
+      <td><b>${esc(r.material)}</b></td><td>${tons(r.available_t)}</td><td class="small">${esc(r.factory_name)}<div class="muted">${esc(r.city || "")}</div></td>
+      <td class="small">${r.outputs.slice(0, 3).map(esc).join(", ") || "—"}</td><td style="white-space:nowrap">${Date.now() - new Date(r.created_at) < DAY ? `<span class="chip new">NEW</span> ` : ""}${(() => { const j = (window.PKALL || []).find((k) => k.batch_id === r.batch_id);
+        return j ? `<a class="chip ok" href="/passport/${j.passport_id}">${j.status === "at_facility" ? "✓ At processor" : j.status === "assigned" ? "🚚 Assigned" : "🚚 Collected"} · ${esc(j.collector_name || "")}</a>` : `<button class="btn sm" onclick="takeLot('${r.batch_id}',this)">🚚 Accept pickup</button>`; })()}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">No open lots.</td></tr>`);
+  } catch (e) { $("#lots").innerHTML = `<tr><td class="muted">${esc(e.message)}</td></tr>`; }
+}
+onLiveEvent((ev) => { if (["batch", "match", "pickup", "reserved", "delivery"].includes(ev.kind)) load(); });
+async function takeLot(id, btn) { busy(btn, true); try { const k = await api("/api/pickups", {method: "POST", body: {batch_id: id, collector_id: $("#org").value}});
+  toast(`Pickup ${k.pickup_id} accepted → ${k.facility_name} (${k.distance_km} km, shortest route).`); load(); } catch (e) { toast(e.message, "error"); busy(btn, false); } }
+async function pk(id, action, btn) { busy(btn, true); try { const k = await api(`/api/pickups/${id}/${action}`, {method: "POST", body: {}});
+  toast(action === "collect" ? `Collected — on the way to ${k.facility_name}.` : `Delivered to ${k.facility_name} for ${k.process}.`); load(); } catch (e) { toast(e.message, "error"); busy(btn, false); } }
+async function act(id, action, btn) { busy(btn, true); try { await api(`/api/passports/${id}/${action}`, {method: "POST", body: {}}); toast("Load dispatched.", "info", `/passport/${id}`); load(); } catch (e) { toast(e.message, "error"); busy(btn, false); } }
+</script>{% endblock %}

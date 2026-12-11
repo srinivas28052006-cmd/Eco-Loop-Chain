@@ -1,0 +1,18 @@
+SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT
+
+Quality Test Report - Sawdust
+
+Laboratory: Self-tested at generator site (no external lab)
+Report date: 2026-12-06
+Report no.: SELF/WD/2026/012
+Material: Sawdust from furniture unit
+Category: Wood
+
+Parameter | Result | Limit | Status
+Moisture | 22.0 % | max 15.0 % | FAIL
+Contamination (resin, laminate dust) | 4.9 % | max 4.0 % | FAIL
+
+Grade: Sawdust, unsorted
+Conclusion: Dry and screen before use as particle board feedstock.
+
+SAMPLE DOCUMENT - SYNTHETIC TEST DATA - NOT A REAL LAB REPORT

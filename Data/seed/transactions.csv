@@ -1,0 +1,26 @@
+transaction_id,batch_id,manufacturer_id,material,quantity_t,value_inr,co2_avoided_t,status,date,is_synthetic
+T0001,B0035,M007,Aluminium turnings,2.2,240240,2.84,delivered,2026-11-16,True
+T0002,B0016,M011,Pallet wood waste,9.8,29400,17.98,delivered,2026-07-23,True
+T0003,B0021,M004,Mixed LDPE film,6.0,79200,10.43,delivered,2026-06-08,True
+T0004,B0015,M013,Mixed LDPE film,9.5,131100,18.06,delivered,2026-07-16,True
+T0005,B0038,M012,Pallet wood waste,4.7,12690,7.62,delivered,2026-09-08,True
+T0006,B0059,M003,HDPE drum scrap,4.5,148500,10.65,delivered,2026-10-24,True
+T0007,B0018,M011,Sawdust,3.5,9100,7.5,delivered,2026-09-11,True
+T0008,B0065,M010,Mixed office paper,8.4,131880,10.76,delivered,2026-08-27,True
+T0009,B0063,M009,Corrugated cardboard (OCC),5.0,76500,8.12,delivered,2026-08-18,True
+T0010,B0070,M013,PET bottle scrap,5.1,125970,6.87,delivered,2026-07-23,True
+T0011,B0031,M013,PET bottle scrap,3.1,89900,6.57,delivered,2026-06-11,True
+T0012,B0061,M007,Steel offcuts,9.2,311880,13.32,delivered,2026-11-26,True
+T0013,B0020,M013,Mixed LDPE film,9.7,147440,9.84,delivered,2026-10-11,True
+T0014,B0013,M006,Copper wire scrap,1.9,1058490,4.46,delivered,2026-06-24,True
+T0015,B0019,M012,Pallet wood waste,8.8,22880,21.55,delivered,2026-06-16,True
+T0016,B0034,M010,Corrugated cardboard (OCC),6.6,79860,9.74,delivered,2026-06-28,True
+T0017,B0043,M007,Copper wire scrap,8.7,5038170,12.58,delivered,2026-08-21,True
+T0018,B0063,M009,Corrugated cardboard (OCC),6.6,100980,7.91,delivered,2026-11-10,True
+T0019,B0030,M001,PET bottle scrap,4.9,133770,4.74,delivered,2026-11-23,True
+T0020,B0013,M006,Copper wire scrap,2.5,1392750,3.27,delivered,2026-06-02,True
+T0021,B0042,M005,Copper wire scrap,3.6,2130480,5.17,delivered,2026-07-08,True
+T0022,B0068,M010,Corrugated cardboard (OCC),6.1,77470,13.1,delivered,2026-07-06,True
+T0023,B0011,M010,Corrugated cardboard (OCC),6.6,85800,7.98,delivered,2026-10-05,True
+T0024,B0030,M013,PET bottle scrap,6.7,182910,10.59,delivered,2026-11-01,True
+T0025,B0060,M006,Steel offcuts,7.1,235010,7.59,delivered,2026-09-12,True

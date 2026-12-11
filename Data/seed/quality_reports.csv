@@ -1,0 +1,67 @@
+report_id,batch_id,lab,contamination_pct,moisture_pct,report_date,verified,is_synthetic
+QR0001,B0001,In-house QC,5.45,1.03,2026-11-07,True,True
+QR0002,B0002,Self declaration,1.98,0.78,2026-10-15,False,True
+QR0003,B0003,NABL Lab Bengaluru,1.05,1.1,2026-08-03,True,True
+QR0004,B0004,In-house QC,3.9,0.86,2026-11-07,True,True
+QR0005,B0005,Self declaration,0.96,0.73,2026-09-04,False,True
+QR0006,B0006,Self declaration,0.95,0.68,2026-08-02,False,True
+QR0007,B0007,NABL Lab Bengaluru,2.9,0.53,2026-10-15,True,True
+QR0009,B0009,SGS Chennai,0.92,3.55,2026-08-06,True,True
+QR0011,B0011,In-house QC,1.02,2.43,2026-08-24,True,True
+QR0012,B0012,In-house QC,4.15,5.78,2026-08-28,True,True
+QR0013,B0013,Self declaration,0.85,0.85,2026-08-20,False,True
+QR0014,B0014,Self declaration,0.71,0.31,2026-10-08,False,True
+QR0015,B0015,SGS Chennai,0.99,1.38,2026-08-03,True,True
+QR0016,B0016,NABL Lab Bengaluru,3.19,11.88,2026-11-27,True,True
+QR0017,B0017,Self declaration,2.94,7.19,2026-10-22,False,True
+QR0018,B0018,NABL Lab Bengaluru,2.72,2.18,2026-10-07,True,True
+QR0019,B0019,Self declaration,3.29,0.78,2026-10-02,False,True
+QR0020,B0020,NABL Lab Bengaluru,2.05,1.04,2026-08-03,True,True
+QR0021,B0021,NABL Lab Bengaluru,2.29,1.09,2026-08-10,True,True
+QR0022,B0022,Self declaration,0.3,0.71,2026-08-12,False,True
+QR0023,B0023,NABL Lab Bengaluru,4.18,2.63,2026-11-01,True,True
+QR0024,B0024,NABL Lab Bengaluru,1.87,1.35,2026-08-13,True,True
+QR0025,B0025,Self declaration,2.18,3.37,2026-09-08,False,True
+QR0026,B0026,In-house QC,0.5,8.37,2026-11-22,True,True
+QR0027,B0027,Self declaration,7.02,0.54,2026-10-02,False,True
+QR0028,B0028,SGS Chennai,0.98,1.13,2026-09-09,True,True
+QR0029,B0029,Self declaration,1.06,0.68,2026-09-12,False,True
+QR0031,B0031,In-house QC,1.94,1.04,2026-11-22,True,True
+QR0032,B0032,SGS Chennai,1.57,0.1,2026-10-15,True,True
+QR0033,B0033,NABL Lab Bengaluru,4.08,8.62,2026-10-17,True,True
+QR0034,B0034,NABL Lab Bengaluru,12.19,2.61,2026-09-01,True,True
+QR0035,B0035,Self declaration,0.93,0.81,2026-11-16,False,True
+QR0036,B0036,SGS Chennai,4.35,0.72,2026-09-06,True,True
+QR0037,B0037,SGS Chennai,6.1,11.47,2026-10-25,True,True
+QR0038,B0038,NABL Lab Bengaluru,1.92,11.23,2026-11-15,True,True
+QR0039,B0039,SGS Chennai,3.54,3.54,2026-08-23,True,True
+QR0040,B0040,NABL Lab Bengaluru,0.55,1.17,2026-09-03,True,True
+QR0043,B0043,Self declaration,1.54,0.53,2026-09-16,False,True
+QR0044,B0044,Self declaration,1.87,1.46,2026-11-05,False,True
+QR0045,B0045,Self declaration,2.12,0.46,2026-09-28,False,True
+QR0046,B0046,Self declaration,0.92,4.48,2026-11-09,False,True
+QR0048,B0048,NABL Lab Bengaluru,0.34,0.52,2026-09-08,True,True
+QR0049,B0049,Self declaration,0.94,9.47,2026-09-20,False,True
+QR0050,B0050,Self declaration,0.61,0.63,2026-10-19,False,True
+QR0051,B0051,Self declaration,1.99,0.23,2026-09-04,False,True
+QR0052,B0052,Self declaration,0.5,1.77,2026-10-18,False,True
+QR0053,B0053,SGS Chennai,0.25,4.59,2026-10-21,True,True
+QR0054,B0054,In-house QC,2.03,1.74,2026-11-15,True,True
+QR0055,B0055,SGS Chennai,1.26,10.1,2026-09-25,True,True
+QR0056,B0056,NABL Lab Bengaluru,0.32,9.21,2026-10-26,True,True
+QR0058,B0058,Self declaration,0.8,0.91,2026-11-26,False,True
+QR0059,B0059,In-house QC,0.81,1.23,2026-10-14,True,True
+QR0060,B0060,NABL Lab Bengaluru,0.63,0.3,2026-10-04,True,True
+QR0061,B0061,In-house QC,0.51,0.69,2026-10-04,True,True
+QR0062,B0062,NABL Lab Bengaluru,0.24,1.01,2026-10-23,True,True
+QR0063,B0063,SGS Chennai,3.95,6.24,2026-10-06,True,True
+QR0064,B0064,In-house QC,0.69,0.8,2026-08-05,True,True
+QR0065,B0065,In-house QC,7.61,6.07,2026-09-25,True,True
+QR0066,B0066,In-house QC,3.9,10.69,2026-08-20,True,True
+QR0067,B0067,NABL Lab Bengaluru,0.73,1.22,2026-08-06,True,True
+QR0068,B0068,SGS Chennai,0.34,3.18,2026-08-22,True,True
+QR0069,B0069,In-house QC,3.04,10.09,2026-09-21,True,True
+QR0070,B0070,Self declaration,4.25,0.62,2026-10-15,False,True
+QR0071,B0071,In-house QC,1.37,5.88,2026-08-14,True,True
+QR0072,B0072,Self declaration,7.49,7.31,2026-08-25,False,True
+QR0073,B0073,SGS Chennai,0.95,5.65,2026-09-19,True,True

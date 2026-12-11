@@ -1,0 +1,242 @@
+{% extends "base.html" %}{% block title %}Digital twin{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css"><style>
+#replay-map{height:420px;border-radius:10px;border:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--green-4);border-radius:9px;overflow:hidden}.seg button{all:unset;cursor:pointer;padding:6px 12px;font-size:.85rem;font-weight:600;color:var(--green)}
+.seg button.on{background:var(--green);color:#fff}
+.tally{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;margin-top:8px}.tally b{font-size:1.05rem}
+.now{min-height:22px;font-size:.88rem;margin-top:6px}
+.cmp td,.cmp th{font-size:.84rem}.cmp .up{color:var(--ok);font-weight:700}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 18px}
+.how div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem}
+.how b.n{display:inline-flex;width:22px;height:22px;border-radius:11px;background:var(--green);color:#fff;align-items:center;justify-content:center;font-size:.78rem;margin-right:6px}
+.scen{display:grid;gap:8px}
+.scen button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;font-size:.86rem}
+.scen button:hover{border-color:var(--green-4);background:var(--green-3)}
+.scen button.on{border:2px solid var(--green);background:var(--green-3);padding:8px 10px}
+.scen button b{display:block;font-size:.92rem}.scen button span{color:var(--muted);font-size:.8rem}
+.slider .hint{font-size:.74rem;color:var(--muted);margin:-2px 0 4px}
+.story{background:var(--green-3);border-left:4px solid var(--green);border-radius:10px;padding:12px 16px;font-size:.98rem;line-height:1.55}
+.story p{margin:4px 0}
+.side-head{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
+.side-head i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.ev{list-style:none;padding:0;margin:0;font-size:.82rem}.ev li{padding:6px 0;border-bottom:1px solid var(--line)}.ev li:last-child{border:0}
+.ev .k{font-weight:700;margin-right:4px}
+@media (max-width:900px){.how,.twin-main,.ev-grid{grid-template-columns:1fr !important}}
+</style>{% endblock %}
+{% block content %}
+<h1>Industrial digital twin</h1>
+<p class="muted">A <b>virtual copy</b> of the waste-to-resource network: the same factories, waste batches, buyers and trucks. Each run plays out a month of trading
+<b>twice</b>: once the <b>usual way</b> (call the nearest supplier, no quality check before shipping, fix problems by phone) and once <b>with EcoLoop</b>. Then it compares the two.</p>
+<div class="how">
+  <div><b class="n">1</b><b>Pick a "what if"</b><br><span class="muted">e.g. what if many suppliers cancel, or fuel prices jump?</span></div>
+  <div><b class="n">2</b><b>Press Run simulation</b><br><span class="muted">Both ways run on exactly the same situation.</span></div>
+  <div><b class="n">3</b><b>Read what happened</b><br><span class="muted">A plain-English summary, scorecards and a play-by-play of events.</span></div>
+</div>
+<div class="grid twin-main" style="grid-template-columns:330px 1fr">
+  <section class="card">
+    <h2>1 · Choose a "what if"</h2>
+    <div class="scen" id="scen"></div>
+    <details style="margin-top:12px"><summary class="small"><b>Fine-tune the situation</b> (optional sliders)</summary><div id="sliders" style="margin-top:8px"></div>
+      <details style="margin-top:6px"><summary class="tiny muted">Advanced settings</summary><div id="sliders-adv" style="margin-top:6px"></div></details></details>
+    <div class="row" style="margin-top:14px"><button class="btn" id="run">▶ Run simulation</button><button class="btn secondary auto" id="reset">Reset</button></div>
+    <hr style="margin:16px 0;border:0;border-top:1px solid var(--line)">
+    <button class="btn secondary" id="cmpBtn" style="width:100%;justify-content:center">📊 Compare all 5 scenarios</button>
+    <div class="tiny muted" style="margin-top:4px">Runs every "what if" and puts the results in one table.</div>
+  </section>
+  <section>
+    <div class="card" id="cmpCard" style="display:none;margin-bottom:18px"><div class="row"><h2 style="margin:0">All scenarios at a glance</h2><button class="btn secondary sm auto" id="cmpClose">Close</button></div>
+      <div class="story" id="cmpStory" style="margin-top:10px"></div><div class="table-wrap" style="margin-top:10px" id="cmpTbl"></div></div>
+    <div class="card"><h2 style="margin-top:0">2 · What happened</h2><div class="story" id="story"><p class="muted">Running the first simulation…</p></div></div>
+    <h3 style="margin:18px 0 8px">Scorecard: usual way vs with EcoLoop</h3>
+    <div class="grid g3" id="kpis"></div>
+    <div class="card" style="margin-top:18px">
+      <h2 style="margin-top:0">3 · Play-by-play: what went wrong, and how each side handled it</h2>
+      <div class="grid g2 ev-grid">
+        <div><div class="side-head"><i style="background:var(--series-base)"></i>Usual way</div><ul class="ev" id="ev-a"></ul></div>
+        <div><div class="side-head"><i style="background:var(--series-eco)"></i>With EcoLoop</div><ul class="ev" id="ev-b"></ul></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="row"><h2 style="margin:0">4 · Watch the month on a map</h2><div class="seg auto" id="side"><button data-side="baseline">Usual way</button><button data-side="ecoloop" class="on">With EcoLoop</button></div>
+        <button class="btn sm" id="play">▶ Play</button></div>
+      <div class="small muted" style="margin-top:4px">Each truck travels from a waste factory (grey dot) to a buyer (dark square).
+        <span style="color:var(--series-eco);font-weight:700">Green</span> = delivered, <span style="color:var(--bad);font-weight:700">red</span> = shipped but rejected (money wasted),
+        <span style="color:var(--amber,#c27c00);font-weight:700">orange ⛔</span> = supplier cancelled, <span style="font-weight:700">🛡</span> = bad batch blocked before it left.</div>
+      <div id="replay-map" style="margin-top:10px"></div>
+      <div class="now" id="now"></div>
+      <div class="tally" id="tally"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="row"><h2 style="margin:0">Material delivered to each buyer</h2><div class="legend auto"><span><i style="background:var(--series-base)"></i>Usual way</span><span><i style="background:var(--series-eco)"></i>With EcoLoop</span></div><button class="btn secondary sm" id="tblBtn">Table view</button></div>
+      <div class="small muted" style="margin-top:4px">Each pair of bars is one buyer's order. Taller green bar = EcoLoop delivered more usable material. Hover a bar to see how much was ordered.</div>
+      <div style="height:320px;margin-top:10px"><canvas id="chart" aria-label="Tonnes delivered per order, usual way vs EcoLoop"></canvas></div>
+      <div id="tbl" style="display:none" class="table-wrap"></div>
+    </div>
+    <details class="card" style="margin-top:18px"><summary><b>How the simulation works</b> (assumptions)</summary><ul id="assume" class="small muted"></ul><div class="small muted" id="elapsed"></div></details>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/chart.umd.min.js"></script><script src="/static/vendor/leaflet/leaflet.js"></script><script>
+// [key, label, min, max, step, default, unit, plain-English hint, advanced?]
+const S = [["supply_factor", "Waste available", 0.3, 2, 0.1, 1, "×", "How much waste factories have to sell (1× = normal)."],
+  ["demand_factor", "Buyer demand", 0.5, 2.5, 0.1, 1, "×", "How much recycled material manufacturers want."],
+  ["cancellation_rate", "Suppliers who cancel", 0, 0.6, 0.05, 0.15, "%", "Share of suppliers who back out after an order."],
+  ["quality_rejection_rate", "Bad-quality batches", 0, 0.6, 0.05, 0.15, "%", "Share of batches that are dirtier than the spec."],
+  ["transport_multiplier", "Fuel / transport cost", 0.5, 3, 0.1, 1, "×", "Truck cost per km (2× = fuel price doubled)."],
+  ["yield_factor", "Processing yield", 0.6, 1.1, 0.05, 1, "×", "How much usable output each tonne of waste gives."],
+  ["manual_contact_hours", "Hours to phone a new supplier", 1, 24, 1, 6, "h", "Usual way: time to find a replacement by phone.", 1],
+  ["approval_hours", "Hours for a manager to approve", 0.5, 12, 0.5, 2, "h", "EcoLoop: time for a person to approve the new plan.", 1],
+  ["seed", "Random seed", 1, 50, 1, 7, "", "Change to see another random month with the same settings.", 1]];
+const SCEN = [["normal", "🟢 Normal month", "Everyday conditions.", {}],
+  ["disruption", "🚫 Supplier crisis", "45% of suppliers cancel after the order.", {cancellation_rate: 0.45}],
+  ["quality", "🧪 Quality failures", "45% of waste batches are dirtier than the spec.", {quality_rejection_rate: 0.45}],
+  ["fuel", "⛽ Fuel price spike", "Transport costs 2.5× more.", {transport_multiplier: 2.5}],
+  ["boom", "📈 Demand boom", "Manufacturers want twice as much.", {demand_factor: 2}]];
+const fmtv = (u, v) => u === "%" ? Math.round(v * 100) + "%" : u === "×" ? (+v).toFixed(1) + "×" : v + (u ? " " + u : "");
+const sl = ([k, l, mn, mx, st, d, u, h]) => `<div class="slider"><label>${l}<output id="o-${k}">${fmtv(u, d)}</output></label><div class="hint">${h}</div><input type="range" id="${k}" min="${mn}" max="${mx}" step="${st}" value="${d}"></div>`;
+$("#sliders").innerHTML = S.filter((s) => !s[8]).map(sl).join("");
+$("#sliders-adv").innerHTML = S.filter((s) => s[8]).map(sl).join("");
+$("#scen").innerHTML = SCEN.map(([k, t, d]) => `<button data-s="${k}"><b>${t}</b><span>${d}</span></button>`).join("");
+let current = "normal";
+const mark = () => $$("#scen button").forEach((b) => b.classList.toggle("on", b.dataset.s === current));
+S.forEach(([k, , , , , , u]) => $("#" + k).oninput = (e) => { $("#o-" + k).textContent = fmtv(u, e.target.value); current = "custom"; mark(); });
+const reset = () => S.forEach(([k, , , , , d, u]) => { $("#" + k).value = d; $("#o-" + k).textContent = fmtv(u, d); });
+$("#reset").onclick = () => { reset(); current = "normal"; mark(); run(); };
+$$("#scen button").forEach((b) => b.onclick = () => { reset(); Object.entries(SCEN.find((s) => s[0] === b.dataset.s)[3]).forEach(([k, v]) => { $("#" + k).value = v; $("#o-" + k).textContent = fmtv(S.find((s) => s[0] === k)[6], v); }); current = b.dataset.s; mark(); run(); });
+mark();
+
+let chart;
+const hrs = (v) => v == null ? "no cancellations" : (+v).toFixed(1) + " h";
+const METRICS = [["demand_fulfillment_pct", "Orders filled", pct, true, "share of the tonnes buyers asked for"],
+  ["cost_per_usable_t_inr", "Cost per usable tonne", inr, false, "material + processing + transport"],
+  ["invalid_transactions", "Rejected deliveries", (v) => v, false, "loads that failed the buyer's quality check"],
+  ["total_procurement_cost_inr", "Total money spent", inr, false, "including loads that were rejected"],
+  ["unfulfilled_t", "Material still missing", tons, false, "tonnes buyers did not get"],
+  ["avg_recovery_hours", "Time to recover from a cancellation", hrs, false, "phone calls vs automatic re-planning"]];
+const EV_ICON = {cancel: ["🚫", "Cancelled"], reject: ["❌", "Rejected"], blocked: ["🛡", "Blocked early"]};
+const evList = (m) => (m.events.length ? m.events.map((e) => `<li><span class="k">${EV_ICON[e.kind][0]} ${EV_ICON[e.kind][1]}:</span>${esc(e.text)}</li>`).join("") : '<li class="muted">Nothing went wrong this time.</li>')
+  + (m.events_total > m.events.length ? `<li class="muted">…and ${m.events_total - m.events.length} more events.</li>` : "");
+
+function story(r) {
+  const a = r.baseline, b = r.ecoloop, sc = SCEN.find((s) => s[0] === current);
+  const save = a.cost_per_usable_t_inr && b.cost_per_usable_t_inr ? Math.round((1 - b.cost_per_usable_t_inr / a.cost_per_usable_t_inr) * 100) : null;
+  const fill = b.demand_fulfillment_pct - a.demand_fulfillment_pct;
+  const out = [`<p><b>Situation:</b> ${sc ? sc[1].replace(/^\S+\s/, "") + ". " + sc[2] : "Your custom settings."} Buyers ordered <b>${tons(a.demand_t)}</b> of recycled material.</p>`,
+    `<p><b>Usual way:</b> filled <b>${pct(a.demand_fulfillment_pct)}</b> of orders at <b>${inr(a.cost_per_usable_t_inr)}</b> per usable tonne. <b>${a.invalid_transactions}</b> loads were shipped and then rejected for bad quality${a.disruptions ? `, and each supplier cancellation took about <b>${hrs(a.avg_recovery_hours)}</b> of phone calls to fix` : ""}.</p>`,
+    `<p><b>With EcoLoop:</b> filled <b>${pct(b.demand_fulfillment_pct)}</b> of orders at <b>${inr(b.cost_per_usable_t_inr)}</b> per usable tonne. It blocked <b>${b.invalid_prevented}</b> bad batches before they were shipped, ${b.invalid_transactions === 0 ? "<b>no</b> loads were rejected" : `only <b>${b.invalid_transactions}</b> load${b.invalid_transactions === 1 ? " was" : "s were"} rejected`}${b.disruptions ? `, and cancellations were re-planned automatically in about <b>${hrs(b.avg_recovery_hours)}</b> (including a manager's approval)` : ""}.</p>`];
+  const verdict = [];
+  if (save != null && save > 0) verdict.push(`<b>${save}% cheaper</b> per usable tonne`);
+  if (a.invalid_transactions > b.invalid_transactions) verdict.push(`<b>${a.invalid_transactions - b.invalid_transactions} fewer</b> rejected deliveries`);
+  if (fill >= 0.5) verdict.push(`<b>${fill.toFixed(1)} points more</b> of demand met`); else if (fill > -0.5) verdict.push("the same amount of demand met");
+  else verdict.push(`${(-fill).toFixed(1)} points less demand met (it refuses material that would fail the buyer's check)`);
+  out.push(`<p><b>Bottom line:</b> EcoLoop gave ${verdict.join(", ")}.</p>`);
+  return out.join("");
+}
+
+async function run() {
+  const btn = $("#run"); busy(btn, true, "Simulating…");
+  const body = Object.fromEntries(S.map(([k]) => [k, +$("#" + k).value]));
+  try {
+    const r = await api("/api/twin/run", {method: "POST", body});
+    $("#story").innerHTML = story(r);
+    $("#kpis").innerHTML = METRICS.map(([k, l, f, up, h]) => { const a = r.baseline[k], b = r.ecoloop[k]; const better = (a === b || a == null || b == null) ? null : (up ? b > a : b < a);
+      return `<div class="kpi"><div class="l"><b>${l}</b></div><div class="tiny muted">${h}</div><div class="row" style="align-items:baseline;margin-top:6px"><div><div class="tiny muted">Usual way</div><b>${f(a)}</b></div><div><div class="tiny muted">With EcoLoop</div><span class="v" style="font-size:1.25rem">${f(b)}</span></div></div>
+      ${better === null ? '<span class="chip">same</span>' : better ? '<span class="chip ok">▲ EcoLoop better</span>' : '<span class="chip warn">▼ EcoLoop worse</span>'}</div>`; }).join("");
+    $("#ev-a").innerHTML = evList(r.baseline);
+    $("#ev-b").innerHTML = evList(r.ecoloop);
+    const labels = r.per_demand.map((d) => d.material.replace(/\s*\(.*\)/, "").slice(0, 18));
+    const data = {labels, datasets: [{label: "Usual way", data: r.per_demand.map((d) => d.baseline_t), backgroundColor: "#3b82f6", borderRadius: 4, borderSkipped: "start"},
+      {label: "With EcoLoop", data: r.per_demand.map((d) => d.ecoloop_t), backgroundColor: "#16a34a", borderRadius: 4, borderSkipped: "start"}]};
+    if (chart) { chart.data = data; chart.options.plugins.tooltip.callbacks.label = (c) => `${c.dataset.label}: ${c.raw} t of ${r.per_demand[c.dataIndex].demand_t} t ordered`; chart.update(); }
+    else chart = new Chart($("#chart"), {type: "bar", data, options: {maintainAspectRatio: false, plugins: {legend: {display: false},
+      tooltip: {callbacks: {label: (c) => `${c.dataset.label}: ${c.raw} t of ${r.per_demand[c.dataIndex].demand_t} t ordered`}}},
+      scales: {x: {grid: {display: false}, ticks: {color: "#5d646b", maxRotation: 45}}, y: {grid: {color: "#eef0f2"}, ticks: {color: "#5d646b"}, title: {display: true, text: "tonnes delivered", color: "#5d646b"}}}, datasets: {bar: {barPercentage: .8, categoryPercentage: .7}}}});
+    $("#tbl").innerHTML = `<table><tr><th>Order</th><th>Material</th><th>Ordered</th><th>Usual way</th><th>With EcoLoop</th></tr>${r.per_demand.map((d) => `<tr><td>${d.demand_id}</td><td>${esc(d.material)}</td><td>${tons(d.demand_t)}</td><td>${tons(d.baseline_t)}</td><td>${tons(d.ecoloop_t)}</td></tr>`).join("")}</table>`;
+    $("#assume").innerHTML = r.assumptions.map((a) => `<li>${esc(a)}</li>`).join("");
+    lastRun = r; playing++; $("#play").textContent = "▶ Play"; drawBase();
+    $("#elapsed").textContent = `Simulated in ${r.elapsed_ms} ms. Every number is calculated fresh on each run.`;
+  } catch (e) { toast(e.message, "error"); }
+  busy(btn, false);
+}
+// ---------- 4 · map replay ----------
+let lastRun = null, side = "ecoloop", playing = 0;
+const rmap = baseMap("replay-map"), layer = L.layerGroup().addTo(rmap);
+const COL = {ok: "#16a34a", reject: "#dc2626", cancel: "#e8901a", blocked: "#64748b"};
+const dot = (ll, html, size = 24) => L.marker(ll, {icon: L.divIcon({className: "", html, iconSize: [size, size], iconAnchor: [size / 2, size / 2]})});
+function drawBase() {
+  layer.clearLayers();
+  const sh = lastRun ? lastRun[side].shipments : [];
+  const pts = [];
+  const seen = new Set();
+  sh.forEach((x) => {
+    [[x.from, false], [x.to, true]].forEach(([p, buyer]) => { const key = p.name; if (seen.has(key)) return; seen.add(key); pts.push([p.lat, p.lon]);
+      (buyer ? L.marker([p.lat, p.lon], {icon: L.divIcon({className: "", html: '<div style="width:14px;height:14px;background:#1d2327;border:2px solid #fff;box-shadow:0 1px 3px #0006"></div>', iconSize: [14, 14], iconAnchor: [7, 7]})})
+        : L.circleMarker([p.lat, p.lon], {radius: 5, color: "#fff", weight: 1.5, fillColor: "#8a9299", fillOpacity: 1})).bindTooltip(`<b>${esc(p.name)}</b><br>${esc(p.city)}${buyer ? " · buyer" : " · waste factory"}`).addTo(layer); });
+  });
+  if (pts.length) rmap.fitBounds(pts, {padding: [30, 30]});
+  $("#tally").innerHTML = ""; $("#now").textContent = sh.length ? "Press ▶ Play to watch the month unfold." : "";
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function animate(from, to, ms) {
+  return new Promise((res) => { const truck = dot(from, '<div style="font-size:18px">🚚</div>', 22).addTo(layer); const t0 = performance.now();
+    const step = (now) => { const k = Math.min((now - t0) / ms, 1); truck.setLatLng([from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]);
+      if (k < 1) requestAnimationFrame(step); else { layer.removeLayer(truck); res(); } }; requestAnimationFrame(step); });
+}
+async function play() {
+  if (!lastRun) return;
+  const id = ++playing; drawBase();
+  const sh = lastRun[side].shipments, tl = {ok: 0, okT: 0, reject: 0, rejT: 0, cancel: 0, blocked: 0};
+  const label = side === "ecoloop" ? "With EcoLoop" : "Usual way";
+  $("#play").textContent = "⏹ Stop";
+  for (const x of sh) {
+    if (id !== playing) return;
+    const a = [x.from.lat, x.from.lon], b = [x.to.lat, x.to.lon];
+    const what = {ok: `✅ ${x.t} t of ${x.material} delivered from ${x.from.name} to ${x.to.name}.`,
+      reject: `❌ ${x.t} t of ${x.material} from ${x.from.name} reached ${x.to.name} and was rejected. Transport wasted.`,
+      cancel: `⛔ ${x.from.name} cancelled its ${x.material}.`, blocked: `🛡 ${x.material} at ${x.from.name} blocked before shipping (off-spec).`}[x.kind];
+    $("#now").innerHTML = `<b>${label}:</b> ${esc(what)}`;
+    if (x.kind === "ok" || x.kind === "reject") {
+      await animate(a, b, 650);
+      if (id !== playing) return;
+      L.polyline([a, b], {color: COL[x.kind], weight: x.kind === "ok" ? 3 : 2.5, opacity: .8, dashArray: x.kind === "reject" ? "6 6" : null}).addTo(layer);
+      if (x.kind === "reject") dot(b, '<div style="font-size:16px">❌</div>', 18).addTo(layer);
+    } else {
+      dot(a, `<div style="font-size:17px">${x.kind === "cancel" ? "⛔" : "🛡"}</div>`, 20).addTo(layer);
+      await sleep(450);
+    }
+    if (x.kind === "ok") { tl.ok++; tl.okT += x.t; } else if (x.kind === "reject") { tl.reject++; tl.rejT += x.t; } else tl[x.kind]++;
+    $("#tally").innerHTML = `<span>✅ Delivered: <b>${tons(tl.okT)}</b> (${tl.ok} trucks)</span><span>❌ Rejected after shipping: <b>${tl.reject}</b> (${tons(tl.rejT)})</span>
+      <span>⛔ Cancellations: <b>${tl.cancel}</b></span><span>🛡 Blocked early: <b>${tl.blocked}</b></span>`;
+  }
+  if (id === playing) { $("#now").innerHTML = `<b>${label}:</b> month finished. Switch sides above and play again to compare.`; $("#play").textContent = "▶ Play"; playing++; }
+}
+$("#play").onclick = () => { if ($("#play").textContent.includes("Stop")) { playing++; $("#play").textContent = "▶ Play"; drawBase(); } else play(); };
+$$("#side button").forEach((b) => b.onclick = () => { side = b.dataset.side; $$("#side button").forEach((x) => x.classList.toggle("on", x === b)); playing++; $("#play").textContent = "▶ Play"; drawBase(); });
+
+// ---------- compare all scenarios ----------
+$("#cmpClose").onclick = () => $("#cmpCard").style.display = "none";
+$("#cmpBtn").onclick = async () => {
+  const btn = $("#cmpBtn"); busy(btn, true, "Running 5 scenarios…");
+  const base = Object.fromEntries(S.map(([k, , , , , d]) => [k, d])); base.seed = +$("#seed").value;
+  try {
+    const rows = [];
+    for (const [k, t, d, pr] of SCEN) rows.push([t, d, await api("/api/twin/run", {method: "POST", body: {...base, ...pr}})]);
+    const cell = (a, b, f, up) => { const better = a !== b && a != null && b != null && (up ? b > a : b < a); return `${f(a)} → <span class="${better ? "up" : ""}">${f(b)}</span>`; };
+    $("#cmpTbl").innerHTML = `<table class="cmp"><tr><th>What if…</th><th>Orders filled<br><span class="tiny muted">usual → EcoLoop</span></th><th>Cost per usable tonne</th><th>Rejected deliveries</th><th>Recovery from a cancellation</th></tr>
+      ${rows.map(([t, d, r]) => { const a = r.baseline, b = r.ecoloop; return `<tr><td><b>${t}</b><div class="tiny muted">${d}</div></td><td>${cell(a.demand_fulfillment_pct, b.demand_fulfillment_pct, pct, true)}</td>
+        <td>${cell(a.cost_per_usable_t_inr, b.cost_per_usable_t_inr, inr, false)}</td><td>${cell(a.invalid_transactions, b.invalid_transactions, (v) => v, false)}</td><td>${cell(a.avg_recovery_hours, b.avg_recovery_hours, hrs, false)}</td></tr>`; }).join("")}</table>`;
+    const cheaper = rows.filter(([, , r]) => r.ecoloop.cost_per_usable_t_inr < r.baseline.cost_per_usable_t_inr).length;
+    const safer = rows.filter(([, , r]) => r.ecoloop.invalid_transactions < r.baseline.invalid_transactions).length;
+    const filled = rows.filter(([, , r]) => r.ecoloop.demand_fulfillment_pct >= r.baseline.demand_fulfillment_pct - 0.5).length;
+    const savings = rows.map(([, , r]) => 1 - r.ecoloop.cost_per_usable_t_inr / r.baseline.cost_per_usable_t_inr);
+    $("#cmpStory").innerHTML = `<p><b>Across all 5 situations:</b> EcoLoop was cheaper per usable tonne in <b>${cheaper} of 5</b> (saving ${Math.round(Math.min(...savings) * 100)}–${Math.round(Math.max(...savings) * 100)}%),
+      had fewer rejected deliveries in <b>${safer} of 5</b>, and met as much demand or more in <b>${filled} of 5</b>.</p>`;
+    $("#cmpCard").style.display = "block"; $("#cmpCard").scrollIntoView({behavior: "smooth", block: "start"});
+  } catch (e) { toast(e.message, "error"); }
+  busy(btn, false);
+};
+
+$("#run").onclick = run;
+$("#tblBtn").onclick = () => { const t = $("#tbl"); const show = t.style.display === "none"; t.style.display = show ? "block" : "none"; $("#chart").parentElement.style.display = show ? "none" : "block"; $("#tblBtn").textContent = show ? "Chart view" : "Table view"; };
+run();
+</script>{% endblock %}
